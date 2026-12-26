@@ -1,0 +1,326 @@
+//! Async Tokio multi-probe engine executing:
+//! 1. Full hybrid `X25519MLKEM768` ClientHello
+//! 2. TCP-split fragmented hybrid ClientHello (catches single-`read()` & middlebox failures)
+//! 3. Classical `X25519`-only baseline comparison
+//! 4. Plaintext TLS 1.2 `Certificate` chain extraction for SC-081v3 / byte-size auditing
+
+use std::time::{Duration, Instant};
+
+use anyhow::{bail, Context, Result};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpStream;
+use tokio::time::timeout;
+
+use crate::cert_audit::{audit_cert_chain, CertAudit};
+use crate::report::{ProbeOutcome, ScanResult, TargetVerdict};
+use crate::tls_wire::{
+    alert_name, build_client_hello, cipher_suite_name, group_name, is_pqc_hybrid_group,
+    parse_server_record, parse_tls12_certificate_message, version_name, PlaintextCertChain,
+    ProbeProfile, ServerResponse,
+};
+
+#[derive(Debug, Clone)]
+pub struct ProbeConfig {
+    pub default_port: u16,
+    pub timeout_ms: u64,
+    pub split_at: usize,
+    pub split_delay_ms: u64,
+    pub inspect_certs: bool,
+}
+
+impl Default for ProbeConfig {
+    fn default() -> Self {
+        Self {
+            default_port: 443,
+            timeout_ms: 5000,
+            split_at: 512,
+            split_delay_ms: 15,
+            inspect_certs: true,
+        }
+    }
+}
+
+pub fn parse_target(raw: &str, default_port: u16) -> (String, u16) {
+    let trimmed = raw
+        .trim()
+        .trim_start_matches("https://")
+        .trim_start_matches("http://")
+        .split('/')
+        .next()
+        .unwrap_or("")
+        .trim();
+
+    if let Some(rest) = trimmed.strip_prefix('[') {
+        if let Some((host, after)) = rest.split_once(']') {
+            let port = after
+                .strip_prefix(':')
+                .and_then(|p| p.parse::<u16>().ok())
+                .unwrap_or(default_port);
+            return (host.to_string(), port);
+        }
+    }
+
+    if let Some((host, port_str)) = trimmed.rsplit_once(':') {
+        if let Ok(port) = port_str.parse::<u16>() {
+            return (host.to_string(), port);
+        }
+    }
+    (trimmed.to_string(), default_port)
+}
+
+async fn read_tls_record(stream: &mut TcpStream) -> Result<(u8, Vec<u8>)> {
+    let mut header = [0u8; 5];
+    stream
+        .read_exact(&mut header)
+        .await
+        .context("reading TLS record header")?;
+    let content_type = header[0];
+    let len = u16::from_be_bytes([header[3], header[4]]) as usize;
+    if len > 18432 {
+        bail!("TLS record exceeds RFC maximum length: {len}");
+    }
+    let mut payload = vec![0u8; len];
+    stream
+        .read_exact(&mut payload)
+        .await
+        .context("reading TLS record payload")?;
+    Ok((content_type, payload))
+}
+
+async fn run_single_hello(
+    host: &str,
+    port: u16,
+    profile: ProbeProfile,
+    split: Option<(usize, u64)>,
+    timeout_ms: u64,
+) -> ProbeOutcome {
+    let pkt = match build_client_hello(host, profile) {
+        Ok(p) => p,
+        Err(e) => return ProbeOutcome::error(0, 0, format!("build ClientHello failed: {e}")),
+    };
+
+    let dur = Duration::from_millis(timeout_ms);
+    let started = Instant::now();
+    let addr = format!("{host}:{port}");
+
+    let fut = async {
+        let mut stream = TcpStream::connect(&addr)
+            .await
+            .with_context(|| format!("TCP connect to {addr}"))?;
+        let _ = stream.set_nodelay(true);
+
+        if let Some((split_at, delay_ms)) = split {
+            let idx = split_at.clamp(1, pkt.record.len().saturating_sub(1));
+            stream
+                .write_all(&pkt.record[..idx])
+                .await
+                .context("write ClientHello segment 1")?;
+            stream.flush().await.context("flush segment 1")?;
+            if delay_ms > 0 {
+                tokio::time::sleep(Duration::from_millis(delay_ms)).await;
+            }
+            stream
+                .write_all(&pkt.record[idx..])
+                .await
+                .context("write ClientHello segment 2")?;
+            stream.flush().await.context("flush segment 2")?;
+        } else {
+            stream
+                .write_all(&pkt.record)
+                .await
+                .context("write ClientHello")?;
+            stream.flush().await.context("flush ClientHello")?;
+        }
+
+        let (ct, payload) = read_tls_record(&mut stream).await?;
+        parse_server_record(ct, &payload)
+    };
+
+    let elapsed_ms = started.elapsed().as_millis() as u64;
+    match timeout(dur, fut).await {
+        Err(_) => ProbeOutcome::timeout(pkt.total_bytes, pkt.key_share_bytes, elapsed_ms),
+        Ok(Err(e)) => ProbeOutcome {
+            status: "error".to_string(),
+            client_hello_bytes: pkt.total_bytes,
+            key_share_bytes: pkt.key_share_bytes,
+            server_hello_bytes: None,
+            tls_version: None,
+            cipher_suite: None,
+            selected_group: None,
+            selected_group_id: None,
+            is_pqc_hybrid: false,
+            is_hrr: false,
+            latency_ms: started.elapsed().as_millis() as u64,
+            error: Some(e.to_string()),
+        },
+        Ok(Ok(ServerResponse::ServerHello(sh))) => ProbeOutcome {
+            status: if sh.is_hello_retry_request {
+                "hrr".to_string()
+            } else {
+                "ok".to_string()
+            },
+            client_hello_bytes: pkt.total_bytes,
+            key_share_bytes: pkt.key_share_bytes,
+            server_hello_bytes: Some(sh.record_bytes),
+            tls_version: Some(version_name(sh.negotiated_version).to_string()),
+            cipher_suite: Some(cipher_suite_name(sh.cipher_suite)),
+            selected_group: sh.selected_group.map(group_name),
+            selected_group_id: sh.selected_group,
+            is_pqc_hybrid: sh.selected_group.map(is_pqc_hybrid_group).unwrap_or(false),
+            is_hrr: sh.is_hello_retry_request,
+            latency_ms: started.elapsed().as_millis() as u64,
+            error: None,
+        },
+        Ok(Ok(ServerResponse::Alert(alert))) => ProbeOutcome {
+            status: "alert".to_string(),
+            client_hello_bytes: pkt.total_bytes,
+            key_share_bytes: pkt.key_share_bytes,
+            server_hello_bytes: None,
+            tls_version: None,
+            cipher_suite: None,
+            selected_group: None,
+            selected_group_id: None,
+            is_pqc_hybrid: false,
+            is_hrr: false,
+            latency_ms: started.elapsed().as_millis() as u64,
+            error: Some(format!(
+                "TLS alert (level={}, {})",
+                alert.level,
+                alert_name(alert.description)
+            )),
+        },
+        Ok(Ok(ServerResponse::UnexpectedRecord { content_type, len })) => {
+            ProbeOutcome::error(
+                pkt.total_bytes,
+                pkt.key_share_bytes,
+                format!("unexpected TLS record content_type=0x{content_type:02X}, len={len}"),
+            )
+        }
+    }
+}
+
+async fn fetch_tls12_cert_chain(host: &str, port: u16, timeout_ms: u64) -> Result<PlaintextCertChain> {
+    let pkt = build_client_hello(host, ProbeProfile::Tls12CertExtract)?;
+    let addr = format!("{host}:{port}");
+    let fut = async {
+        let mut stream = TcpStream::connect(&addr).await?;
+        let _ = stream.set_nodelay(true);
+        stream.write_all(&pkt.record).await?;
+        stream.flush().await?;
+
+        let mut hs_buf = Vec::with_capacity(8192);
+        for _ in 0..8 {
+            let (ct, payload) = read_tls_record(&mut stream).await?;
+            if ct == 0x15 {
+                let desc = payload.get(1).copied().unwrap_or(255);
+                bail!("server rejected TLS 1.2 cert probe with alert: {}", alert_name(desc));
+            }
+            if ct != 0x16 {
+                bail!("unexpected record type 0x{ct:02X} during cert probe");
+            }
+            hs_buf.extend_from_slice(&payload);
+            if let Some(chain) = parse_tls12_certificate_message(&hs_buf)? {
+                return Ok(chain);
+            }
+        }
+        bail!("TLS 1.2 Certificate message not received within 8 records")
+    };
+
+    match timeout(Duration::from_millis(timeout_ms), fut).await {
+        Err(_) => bail!("TLS 1.2 certificate probe timed out after {timeout_ms}ms"),
+        Ok(res) => res,
+    }
+}
+
+fn classify_verdict(hybrid: &ProbeOutcome, frag: &ProbeOutcome, classical: &ProbeOutcome) -> TargetVerdict {
+    if hybrid.status == "timeout" && classical.status == "ok" {
+        return TargetVerdict::FragFailure;
+    }
+    if frag.status != "ok" && frag.status != "hrr" && (hybrid.status == "ok" || classical.status == "ok") {
+        return TargetVerdict::FragFailure;
+    }
+    if hybrid.status == "error" && classical.status == "ok" {
+        return TargetVerdict::FragFailure;
+    }
+    if hybrid.status == "alert" && classical.status == "ok" {
+        return TargetVerdict::FragFailure;
+    }
+    if hybrid.is_pqc_hybrid {
+        return TargetVerdict::PqcActive;
+    }
+    if hybrid.status == "hrr" {
+        return TargetVerdict::HrrRetry;
+    }
+    if hybrid.status == "ok" {
+        if hybrid.tls_version.as_deref() == Some("TLS 1.3") {
+            return TargetVerdict::SilentDowngrade;
+        }
+        return TargetVerdict::Tls12Only;
+    }
+    if hybrid.status == "timeout" {
+        return TargetVerdict::Timeout;
+    }
+    TargetVerdict::Error
+}
+
+pub async fn scan_target(raw: &str, cfg: &ProbeConfig) -> ScanResult {
+    let (host, port) = parse_target(raw, cfg.default_port);
+
+    let (hybrid, frag, classical) = tokio::join!(
+        run_single_hello(&host, port, ProbeProfile::HybridPqc, None, cfg.timeout_ms),
+        run_single_hello(
+            &host,
+            port,
+            ProbeProfile::HybridPqc,
+            Some((cfg.split_at, cfg.split_delay_ms)),
+            cfg.timeout_ms
+        ),
+        run_single_hello(&host, port, ProbeProfile::ClassicalOnly, None, cfg.timeout_ms),
+    );
+
+    let verdict = classify_verdict(&hybrid, &frag, &classical);
+
+    let cert_audit: Option<CertAudit> = if cfg.inspect_certs {
+        match fetch_tls12_cert_chain(&host, port, cfg.timeout_ms).await {
+            Ok(chain) => Some(audit_cert_chain(&chain.certs_der, chain.handshake_bytes)),
+            Err(e) => Some(CertAudit::unavailable(format!(
+                "tls13_only_or_rejected: {e}"
+            ))),
+        }
+    } else {
+        None
+    };
+
+    let mut notes = Vec::new();
+    if hybrid.is_pqc_hybrid && !frag.is_pqc_hybrid {
+        notes.push(format!(
+            "split ClientHello at {}B failed or downgraded (status={}, group={})",
+            cfg.split_at,
+            frag.status,
+            frag.selected_group.as_deref().unwrap_or("none")
+        ));
+    }
+    if hybrid.status == "ok" && !hybrid.is_pqc_hybrid && hybrid.tls_version.as_deref() == Some("TLS 1.3") {
+        notes.push(format!(
+            "offered X25519MLKEM768 ({}B) but server negotiated {}",
+            hybrid.key_share_bytes,
+            hybrid.selected_group.as_deref().unwrap_or("unknown")
+        ));
+    }
+    if hybrid.status == "ok" && classical.status == "ok" && !hybrid.is_pqc_hybrid {
+        notes.push("silent classical fallback: endpoint stays reachable without PQC".to_string());
+    }
+
+    ScanResult {
+        target: format!("{host}:{port}"),
+        host,
+        port,
+        checked_at: chrono::Utc::now().to_rfc3339(),
+        verdict,
+        hybrid_probe: hybrid,
+        fragmented_probe: frag,
+        classical_probe: classical,
+        cert_audit,
+        notes,
+    }
+}

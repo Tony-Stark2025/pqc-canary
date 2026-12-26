@@ -1,0 +1,53 @@
+name: "pqc-canary"
+description: "Probe TLS endpoints for hybrid PQC (X25519MLKEM768) silent downgrades, fragmented ClientHello failures, and SC-081v3 (100d/47d) cert readiness."
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  targets:
+    description: "Newline-separated list of hostnames (or host:port) to check"
+    required: true
+  format:
+    description: "Output format: table, json, sarif, cbom"
+    required: false
+    default: "table"
+  fail-on:
+    description: "Failure policy: none, frag, downgrade, cert-100d, cert-47d, any"
+    required: false
+    default: "frag"
+  baseline:
+    description: "Optional path to a previous JSON baseline for regression diffing"
+    required: false
+    default: ""
+  split-at:
+    description: "TCP split byte offset for the fragmented ClientHello torture probe"
+    required: false
+    default: "512"
+  timeout-ms:
+    description: "Per-probe TCP/TLS timeout in milliseconds"
+    required: false
+    default: "5000"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install Rust toolchain
+      uses: dtolnay/rust-toolchain@stable
+
+    - name: Build pqc-canary
+      shell: bash
+      run: cargo build --release --manifest-path "${{ github.action_path }}/Cargo.toml"
+
+    - name: Run pqc-canary
+      shell: bash
+      run: |
+        set -euo pipefail
+        BIN="${{ github.action_path }}/target/release/pqc-canary"
+        TMP_TARGETS="$(mktemp)"
+        printf '%s\n' "${{ inputs.targets }}" | sed '/^[[:space:]]*$/d' > "$TMP_TARGETS"
+        ARGS=(batch --file "$TMP_TARGETS" --format "${{ inputs.format }}" --fail-on "${{ inputs.fail-on }}" --split-at "${{ inputs.split-at }}" --timeout-ms "${{ inputs.timeout-ms }}")
+        if [ -n "${{ inputs.baseline }}" ]; then
+          ARGS+=(--baseline "${{ inputs.baseline }}")
+        fi
+        "$BIN" "${ARGS[@]}"
