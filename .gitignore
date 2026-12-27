@@ -1,5 +1,6 @@
 /target
 Cargo.lock
 *.baseline.json
+benchmarks/tranco-*.json
 .env
 .DS_Store

@@ -16,6 +16,7 @@ pub enum TargetVerdict {
     HrrRetry,
     Tls12Only,
     Timeout,
+    Unreachable,
     Error,
 }
 
@@ -28,6 +29,7 @@ impl TargetVerdict {
             TargetVerdict::HrrRetry => "HRR_RETRY",
             TargetVerdict::Tls12Only => "TLS12_ONLY",
             TargetVerdict::Timeout => "TIMEOUT",
+            TargetVerdict::Unreachable => "UNREACHABLE",
             TargetVerdict::Error => "ERROR",
         }
     }

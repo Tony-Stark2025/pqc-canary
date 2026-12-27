@@ -30,6 +30,7 @@ pub struct CertAudit {
     pub leaf_der_bytes: usize,
     pub leaf_subject: Option<String>,
     pub issuer: Option<String>,
+    pub is_self_signed: bool,
     pub key_algorithm: Option<String>,
     pub signature_algorithm: Option<String>,
     pub not_before: Option<String>,
@@ -52,6 +53,7 @@ impl CertAudit {
             leaf_der_bytes: 0,
             leaf_subject: None,
             issuer: None,
+            is_self_signed: false,
             key_algorithm: None,
             signature_algorithm: None,
             not_before: None,
@@ -154,14 +156,19 @@ pub fn audit_cert_chain(certs_der: &[Vec<u8>], handshake_bytes: usize) -> CertAu
     let (key_alg, quantum_status) = describe_public_key(cert.public_key());
     let sig_alg = cert.signature_algorithm.algorithm.to_id_string();
 
+    let subject_str = cert.subject().to_string();
+    let issuer_str = cert.issuer().to_string();
+    let is_self_signed = subject_str == issuer_str;
+
     CertAudit {
         inspected: true,
         reason: None,
         chain_depth: certs_der.len(),
         chain_wire_bytes: handshake_bytes,
         leaf_der_bytes: leaf_der.len(),
-        leaf_subject: Some(cert.subject().to_string()),
-        issuer: Some(cert.issuer().to_string()),
+        leaf_subject: Some(subject_str),
+        issuer: Some(issuer_str),
+        is_self_signed,
         key_algorithm: Some(key_alg),
         signature_algorithm: Some(sig_alg),
         not_before,

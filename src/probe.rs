@@ -363,13 +363,21 @@ fn classify_verdict(
     if hybrid.status == "timeout" {
         return TargetVerdict::Timeout;
     }
+    if hybrid
+        .error
+        .as_deref()
+        .map(|e| e.starts_with("TCP connect"))
+        .unwrap_or(false)
+    {
+        return TargetVerdict::Unreachable;
+    }
     TargetVerdict::Error
 }
 
 pub async fn scan_target(raw: &str, cfg: &ProbeConfig) -> ScanResult {
     let (host, port) = parse_target(raw, cfg.default_port);
 
-    let (hybrid, frag, classical) = tokio::join!(
+    let (mut hybrid, mut frag, mut classical) = tokio::join!(
         run_single_hello(&host, port, ProbeProfile::HybridPqc, None, cfg.timeout_ms),
         run_single_hello(
             &host,
@@ -387,7 +395,33 @@ pub async fn scan_target(raw: &str, cfg: &ProbeConfig) -> ScanResult {
         ),
     );
 
-    let verdict = classify_verdict(&hybrid, &frag, &classical);
+    let mut verdict = classify_verdict(&hybrid, &frag, &classical);
+
+    // Confirmation retry on candidate FRAG_FAILURE to eliminate transient packet-loss
+    // false positives (caught in our 5,000-domain Tranco audit: 14/15 were single-shot jitter).
+    if verdict == TargetVerdict::FragFailure {
+        let (h2, f2, c2) = tokio::join!(
+            run_single_hello(&host, port, ProbeProfile::HybridPqc, None, cfg.timeout_ms),
+            run_single_hello(
+                &host,
+                port,
+                ProbeProfile::HybridPqc,
+                Some((cfg.split_at, cfg.split_delay_ms)),
+                cfg.timeout_ms
+            ),
+            run_single_hello(
+                &host,
+                port,
+                ProbeProfile::ClassicalOnly,
+                None,
+                cfg.timeout_ms
+            ),
+        );
+        hybrid = h2;
+        frag = f2;
+        classical = c2;
+        verdict = classify_verdict(&hybrid, &frag, &classical);
+    }
 
     let cert_audit: Option<CertAudit> = if cfg.inspect_certs {
         match fetch_tls13_cert_chain(&host, port, cfg.timeout_ms).await {
