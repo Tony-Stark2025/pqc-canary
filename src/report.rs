@@ -183,6 +183,13 @@ pub fn should_fail(results: &[ScanResult], regressions: &[Regression], policy: &
                 .map(|c| c.sc081_47d == Sc081Status::Fail)
                 .unwrap_or(false)
         }),
+        "expiring" => results.iter().any(|r| {
+            r.cert_audit
+                .as_ref()
+                .and_then(|c| c.days_remaining)
+                .map(|d| d <= 21.0)
+                .unwrap_or(false)
+        }),
         "any" => results.iter().any(|r| {
             r.verdict != TargetVerdict::PqcActive
                 || r.cert_audit
@@ -197,10 +204,10 @@ pub fn should_fail(results: &[ScanResult], regressions: &[Regression], policy: &
 pub fn render_table(results: &[ScanResult], regressions: &[Regression]) -> String {
     let mut out = String::new();
     out.push_str(&format!(
-        "{:<28} {:<17} {:<18} {:<8} {:<9} {:<9} {:<8}\n",
-        "TARGET", "VERDICT", "HYBRID GROUP", "FRAG", "CH BYTES", "CERT(d)", "SC081"
+        "{:<26} {:<17} {:<16} {:<7} {:<11} {:<7} {:<9}\n",
+        "TARGET", "VERDICT", "HYBRID GROUP", "FRAG", "CERT/BYTES", "EXP(d)", "SC081"
     ));
-    out.push_str(&format!("{}\n", "-".repeat(102)));
+    out.push_str(&format!("{}\n", "-".repeat(100)));
 
     for r in results {
         let group = r.hybrid_probe.selected_group.as_deref().unwrap_or("-");
@@ -211,26 +218,30 @@ pub fn render_table(results: &[ScanResult], regressions: &[Regression]) -> Strin
         } else {
             r.fragmented_probe.status.as_str()
         };
-        let (cert_days, sc_tag) = match &r.cert_audit {
+        let (cert_days, exp_days, sc_tag) = match &r.cert_audit {
             Some(c) if c.inspected => {
                 let d = c
                     .lifetime_days
                     .map(|v| format!("{v:.0}d/{}B", c.chain_wire_bytes))
                     .unwrap_or_else(|| "-".to_string());
+                let exp = c
+                    .days_remaining
+                    .map(|v| format!("{v:.0}d"))
+                    .unwrap_or_else(|| "-".to_string());
                 let tag = format!("100:{:?}", c.sc081_100d).to_lowercase();
-                (d, tag)
+                (d, exp, tag)
             }
-            _ => ("n/a".to_string(), "n/a".to_string()),
+            _ => ("n/a".to_string(), "-".to_string(), "n/a".to_string()),
         };
 
         out.push_str(&format!(
-            "{:<28} {:<17} {:<18} {:<8} {:<9} {:<9} {:<8}\n",
+            "{:<26} {:<17} {:<16} {:<7} {:<11} {:<7} {:<9}\n",
             r.target,
             r.verdict.as_str(),
             group,
             frag,
-            r.hybrid_probe.client_hello_bytes,
             cert_days,
+            exp_days,
             sc_tag
         ));
         for n in &r.notes {
@@ -247,6 +258,250 @@ pub fn render_table(results: &[ScanResult], regressions: &[Regression]) -> Strin
             ));
         }
     }
+    out
+}
+
+/// Generates a clean Markdown summary ready for GitHub PR comments, Slack/issues, or Substack.
+pub fn render_markdown(results: &[ScanResult], regressions: &[Regression]) -> String {
+    let total = results.len();
+    let pqc = results
+        .iter()
+        .filter(|r| r.verdict == TargetVerdict::PqcActive)
+        .count();
+    let downgrade: Vec<&ScanResult> = results
+        .iter()
+        .filter(|r| r.verdict == TargetVerdict::SilentDowngrade)
+        .collect();
+    let frag: Vec<&ScanResult> = results
+        .iter()
+        .filter(|r| r.verdict == TargetVerdict::FragFailure)
+        .collect();
+    let tls12: Vec<&ScanResult> = results
+        .iter()
+        .filter(|r| r.verdict == TargetVerdict::Tls12Only)
+        .collect();
+    let timeouts: Vec<&ScanResult> = results
+        .iter()
+        .filter(|r| r.verdict == TargetVerdict::Timeout)
+        .collect();
+    let errors: Vec<&ScanResult> = results
+        .iter()
+        .filter(|r| r.verdict == TargetVerdict::Error)
+        .collect();
+
+    let inspected: Vec<&ScanResult> = results
+        .iter()
+        .filter(|r| r.cert_audit.as_ref().map(|c| c.inspected).unwrap_or(false))
+        .collect();
+    let mut fail_100d: Vec<&ScanResult> = inspected
+        .iter()
+        .copied()
+        .filter(|r| {
+            r.cert_audit
+                .as_ref()
+                .map(|c| c.sc081_100d == Sc081Status::Fail)
+                .unwrap_or(false)
+        })
+        .collect();
+    fail_100d.sort_by(|a, b| {
+        let la = a
+            .cert_audit
+            .as_ref()
+            .and_then(|c| c.lifetime_days)
+            .unwrap_or(0.0);
+        let lb = b
+            .cert_audit
+            .as_ref()
+            .and_then(|c| c.lifetime_days)
+            .unwrap_or(0.0);
+        lb.partial_cmp(&la).unwrap_or(std::cmp::Ordering::Equal)
+    });
+    let pass_100d = inspected
+        .iter()
+        .filter(|r| {
+            r.cert_audit
+                .as_ref()
+                .map(|c| c.sc081_100d == Sc081Status::Pass)
+                .unwrap_or(false)
+        })
+        .count();
+    let pass_47d = inspected
+        .iter()
+        .filter(|r| {
+            r.cert_audit
+                .as_ref()
+                .map(|c| c.sc081_47d == Sc081Status::Pass)
+                .unwrap_or(false)
+        })
+        .count();
+    let fail_47d = inspected
+        .iter()
+        .filter(|r| {
+            r.cert_audit
+                .as_ref()
+                .map(|c| c.sc081_47d == Sc081Status::Fail)
+                .unwrap_or(false)
+        })
+        .count();
+
+    let mut expiring: Vec<&ScanResult> = inspected
+        .iter()
+        .copied()
+        .filter(|r| {
+            r.cert_audit
+                .as_ref()
+                .and_then(|c| c.days_remaining)
+                .map(|d| d <= 21.0)
+                .unwrap_or(false)
+        })
+        .collect();
+    expiring.sort_by(|a, b| {
+        let da = a
+            .cert_audit
+            .as_ref()
+            .and_then(|c| c.days_remaining)
+            .unwrap_or(9999.0);
+        let db = b
+            .cert_audit
+            .as_ref()
+            .and_then(|c| c.days_remaining)
+            .unwrap_or(9999.0);
+        da.partial_cmp(&db).unwrap_or(std::cmp::Ordering::Equal)
+    });
+
+    let mut by_chain = inspected.clone();
+    by_chain.sort_by(|a, b| {
+        let ca = a
+            .cert_audit
+            .as_ref()
+            .map(|c| c.chain_wire_bytes)
+            .unwrap_or(0);
+        let cb = b
+            .cert_audit
+            .as_ref()
+            .map(|c| c.chain_wire_bytes)
+            .unwrap_or(0);
+        cb.cmp(&ca)
+    });
+
+    let mut out = String::new();
+    out.push_str("## pqc-canary TLS & SC-081v3 Report\n\n");
+    out.push_str(&format!("- **Targets scanned:** {total}\n"));
+    out.push_str(&format!(
+        "- **Hybrid PQC (`X25519MLKEM768`) active:** {pqc} / {total}\n"
+    ));
+    out.push_str(&format!(
+        "- **Silent downgrades (TLS 1.3 classical):** {}\n",
+        downgrade.len()
+    ));
+    out.push_str(&format!("- **Fragmentation failures:** {}\n", frag.len()));
+    out.push_str(&format!(
+        "- **TLS 1.2 only / timeouts / errors:** {} / {} / {}\n",
+        tls12.len(),
+        timeouts.len(),
+        errors.len()
+    ));
+    out.push_str(&format!(
+        "- **SC-081v3 100-day cap (Mar 15, 2027):** {pass_100d} pass, {} fail, {} not inspected\n",
+        fail_100d.len(),
+        total.saturating_sub(inspected.len())
+    ));
+    out.push_str(&format!(
+        "- **SC-081v3 47-day cap (Mar 15, 2029):** {pass_47d} pass, {fail_47d} fail, {} not inspected\n\n",
+        total.saturating_sub(inspected.len())
+    ));
+
+    if !regressions.is_empty() {
+        out.push_str("### Regressions vs. Baseline\n\n");
+        for reg in regressions {
+            out.push_str(&format!(
+                "- `{}` (`{}`): `{}` -> `{}`\n",
+                reg.target, reg.kind, reg.before, reg.after
+            ));
+        }
+        out.push('\n');
+    }
+
+    if !expiring.is_empty() {
+        out.push_str("### Expiring Soon (<= 21 days)\n\n");
+        out.push_str("| Target | Days Left | Lifetime | Issuer |\n");
+        out.push_str("| :--- | ---: | ---: | :--- |\n");
+        for r in expiring {
+            let c = r.cert_audit.as_ref().unwrap();
+            out.push_str(&format!(
+                "| `{}` | {:.1}d | {:.0}d | {} |\n",
+                r.target,
+                c.days_remaining.unwrap_or(0.0),
+                c.lifetime_days.unwrap_or(0.0),
+                c.issuer.as_deref().unwrap_or("-")
+            ));
+        }
+        out.push('\n');
+    }
+
+    if !frag.is_empty() {
+        out.push_str("### Fragmentation Failures (Fix First)\n\n");
+        for r in frag {
+            out.push_str(&format!(
+                "- `{}` — split probe status `{}`, error: `{}`\n",
+                r.target,
+                r.fragmented_probe.status,
+                r.fragmented_probe.error.as_deref().unwrap_or("none")
+            ));
+        }
+        out.push_str("\n> Remediation: check TLS terminator/DPI buffer limits and ensure multi-segment ClientHello reassembly works before enabling hybrid ML-KEM globally.\n\n");
+    }
+
+    if !downgrade.is_empty() {
+        out.push_str("### Silent Downgrades (TLS 1.3 Classical Fallback)\n\n");
+        for r in downgrade {
+            out.push_str(&format!(
+                "- `{}` — negotiated `{}`\n",
+                r.target,
+                r.hybrid_probe.selected_group.as_deref().unwrap_or("-")
+            ));
+        }
+        out.push_str("\n> Remediation: enable `X25519MLKEM768` (`0x11EC`) in OpenSSL 3.5+ / Envoy / nginx, or in Go 1.24+ ensure explicit `tls.Config.CurvePreferences` includes `tls.X25519MLKEM768`.\n\n");
+    }
+
+    if !fail_100d.is_empty() {
+        out.push_str("### Exceeding SC-081v3 100-Day Cap (Mar 15, 2027)\n\n");
+        out.push_str("| Target | Lifetime | Chain Wire Size | Leaf Key | Days Left |\n");
+        out.push_str("| :--- | ---: | ---: | :--- | ---: |\n");
+        for r in fail_100d.iter().take(25) {
+            let c = r.cert_audit.as_ref().unwrap();
+            out.push_str(&format!(
+                "| `{}` | {:.0}d | {}B | {} | {:.1}d |\n",
+                r.target,
+                c.lifetime_days.unwrap_or(0.0),
+                c.chain_wire_bytes,
+                c.key_algorithm.as_deref().unwrap_or("-"),
+                c.days_remaining.unwrap_or(0.0)
+            ));
+        }
+        if fail_100d.len() > 25 {
+            out.push_str(&format!("\n*…and {} more.*\n", fail_100d.len() - 25));
+        }
+        out.push('\n');
+    }
+
+    if !by_chain.is_empty() {
+        out.push_str("### Largest Certificate Chains (ML-DSA Bloat Watchlist)\n\n");
+        out.push_str("| Target | Wire Size | Depth | Leaf Key |\n");
+        out.push_str("| :--- | ---: | ---: | :--- |\n");
+        for r in by_chain.iter().take(10) {
+            let c = r.cert_audit.as_ref().unwrap();
+            out.push_str(&format!(
+                "| `{}` | {}B | {} | {} |\n",
+                r.target,
+                c.chain_wire_bytes,
+                c.chain_depth,
+                c.key_algorithm.as_deref().unwrap_or("-")
+            ));
+        }
+        out.push('\n');
+    }
+
     out
 }
 

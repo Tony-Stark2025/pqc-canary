@@ -13,7 +13,8 @@ use tokio::sync::Semaphore;
 
 use crate::probe::{diagnose_target, scan_target, ProbeConfig};
 use crate::report::{
-    diff_baselines, render_cbom, render_sarif, render_table, should_fail, ScanResult,
+    diff_baselines, render_cbom, render_markdown, render_sarif, render_table, should_fail,
+    ScanResult,
 };
 
 #[derive(Debug, Parser)]
@@ -30,6 +31,7 @@ struct Cli {
 #[derive(Debug, Clone, ValueEnum)]
 enum OutputFormat {
     Table,
+    Markdown,
     Json,
     Sarif,
     Cbom,
@@ -42,6 +44,7 @@ enum FailPolicy {
     Downgrade,
     Cert100d,
     Cert47d,
+    Expiring,
     Any,
 }
 
@@ -53,6 +56,7 @@ impl FailPolicy {
             FailPolicy::Downgrade => "downgrade",
             FailPolicy::Cert100d => "cert-100d",
             FailPolicy::Cert47d => "cert-47d",
+            FailPolicy::Expiring => "expiring",
             FailPolicy::Any => "any",
         }
     }
@@ -149,6 +153,12 @@ enum Commands {
         #[arg(long, default_value_t = 5000)]
         timeout_ms: u64,
     },
+
+    /// Render a Markdown summary report (PR comment / Slack / Substack) from a saved JSON scan.
+    Report {
+        #[arg(long)]
+        input: PathBuf,
+    },
 }
 
 async fn run_probes(targets: Vec<String>, cfg: ProbeConfig, concurrency: usize) -> Vec<ScanResult> {
@@ -176,7 +186,8 @@ async fn run_probes(targets: Vec<String>, cfg: ProbeConfig, concurrency: usize) 
 fn load_json_results(path: &PathBuf) -> Result<Vec<ScanResult>> {
     let raw = std::fs::read_to_string(path)
         .with_context(|| format!("reading baseline file {}", path.display()))?;
-    let parsed: Vec<ScanResult> = serde_json::from_str(&raw)
+    let trimmed = raw.trim_start_matches('\u{feff}');
+    let parsed: Vec<ScanResult> = serde_json::from_str(trimmed)
         .with_context(|| format!("parsing JSON report {}", path.display()))?;
     Ok(parsed)
 }
@@ -188,6 +199,7 @@ fn emit_output(
 ) -> Result<()> {
     match format {
         OutputFormat::Table => print!("{}", render_table(results, regressions)),
+        OutputFormat::Markdown => print!("{}", render_markdown(results, regressions)),
         OutputFormat::Json => {
             println!("{}", serde_json::to_string_pretty(results)?);
         }
@@ -335,6 +347,13 @@ async fn main() -> ExitCode {
             print!("{}", diagnose_target(&target, port, timeout_ms).await);
             Ok(false)
         }
+        Commands::Report { input } => match load_json_results(&input) {
+            Ok(results) => {
+                print!("{}", render_markdown(&results, &[]));
+                Ok(false)
+            }
+            Err(e) => Err(e),
+        },
     };
 
     match result {
