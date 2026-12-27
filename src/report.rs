@@ -160,7 +160,9 @@ pub fn should_fail(results: &[ScanResult], regressions: &[Regression], policy: &
     }
     match policy {
         "none" => false,
-        "frag" => results.iter().any(|r| r.verdict == TargetVerdict::FragFailure),
+        "frag" => results
+            .iter()
+            .any(|r| r.verdict == TargetVerdict::FragFailure),
         "downgrade" => results.iter().any(|r| {
             matches!(
                 r.verdict,
@@ -266,7 +268,10 @@ pub fn render_sarif(results: &[ScanResult]) -> Value {
                 format!(
                     "{} silently downgraded from X25519MLKEM768 to {}",
                     r.target,
-                    r.hybrid_probe.selected_group.as_deref().unwrap_or("classical")
+                    r.hybrid_probe
+                        .selected_group
+                        .as_deref()
+                        .unwrap_or("classical")
                 ),
             ),
             TargetVerdict::Tls12Only => (

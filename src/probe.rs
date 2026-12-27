@@ -189,17 +189,19 @@ async fn run_single_hello(
                 alert_name(alert.description)
             )),
         },
-        Ok(Ok(ServerResponse::UnexpectedRecord { content_type, len })) => {
-            ProbeOutcome::error(
-                pkt.total_bytes,
-                pkt.key_share_bytes,
-                format!("unexpected TLS record content_type=0x{content_type:02X}, len={len}"),
-            )
-        }
+        Ok(Ok(ServerResponse::UnexpectedRecord { content_type, len })) => ProbeOutcome::error(
+            pkt.total_bytes,
+            pkt.key_share_bytes,
+            format!("unexpected TLS record content_type=0x{content_type:02X}, len={len}"),
+        ),
     }
 }
 
-async fn fetch_tls12_cert_chain(host: &str, port: u16, timeout_ms: u64) -> Result<PlaintextCertChain> {
+async fn fetch_tls12_cert_chain(
+    host: &str,
+    port: u16,
+    timeout_ms: u64,
+) -> Result<PlaintextCertChain> {
     let pkt = build_client_hello(host, ProbeProfile::Tls12CertExtract)?;
     let addr = format!("{host}:{port}");
     let fut = async {
@@ -213,7 +215,10 @@ async fn fetch_tls12_cert_chain(host: &str, port: u16, timeout_ms: u64) -> Resul
             let (ct, payload) = read_tls_record(&mut stream).await?;
             if ct == 0x15 {
                 let desc = payload.get(1).copied().unwrap_or(255);
-                bail!("server rejected TLS 1.2 cert probe with alert: {}", alert_name(desc));
+                bail!(
+                    "server rejected TLS 1.2 cert probe with alert: {}",
+                    alert_name(desc)
+                );
             }
             if ct != 0x16 {
                 bail!("unexpected record type 0x{ct:02X} during cert probe");
@@ -232,11 +237,18 @@ async fn fetch_tls12_cert_chain(host: &str, port: u16, timeout_ms: u64) -> Resul
     }
 }
 
-fn classify_verdict(hybrid: &ProbeOutcome, frag: &ProbeOutcome, classical: &ProbeOutcome) -> TargetVerdict {
+fn classify_verdict(
+    hybrid: &ProbeOutcome,
+    frag: &ProbeOutcome,
+    classical: &ProbeOutcome,
+) -> TargetVerdict {
     if hybrid.status == "timeout" && classical.status == "ok" {
         return TargetVerdict::FragFailure;
     }
-    if frag.status != "ok" && frag.status != "hrr" && (hybrid.status == "ok" || classical.status == "ok") {
+    if frag.status != "ok"
+        && frag.status != "hrr"
+        && (hybrid.status == "ok" || classical.status == "ok")
+    {
         return TargetVerdict::FragFailure;
     }
     if hybrid.status == "error" && classical.status == "ok" {
@@ -275,7 +287,13 @@ pub async fn scan_target(raw: &str, cfg: &ProbeConfig) -> ScanResult {
             Some((cfg.split_at, cfg.split_delay_ms)),
             cfg.timeout_ms
         ),
-        run_single_hello(&host, port, ProbeProfile::ClassicalOnly, None, cfg.timeout_ms),
+        run_single_hello(
+            &host,
+            port,
+            ProbeProfile::ClassicalOnly,
+            None,
+            cfg.timeout_ms
+        ),
     );
 
     let verdict = classify_verdict(&hybrid, &frag, &classical);
@@ -300,7 +318,10 @@ pub async fn scan_target(raw: &str, cfg: &ProbeConfig) -> ScanResult {
             frag.selected_group.as_deref().unwrap_or("none")
         ));
     }
-    if hybrid.status == "ok" && !hybrid.is_pqc_hybrid && hybrid.tls_version.as_deref() == Some("TLS 1.3") {
+    if hybrid.status == "ok"
+        && !hybrid.is_pqc_hybrid
+        && hybrid.tls_version.as_deref() == Some("TLS 1.3")
+    {
         notes.push(format!(
             "offered X25519MLKEM768 ({}B) but server negotiated {}",
             hybrid.key_share_bytes,
@@ -335,10 +356,26 @@ pub async fn diagnose_target(raw: &str, default_port: u16, timeout_ms: u64) -> S
         ("classical-p256", ProbeProfile::P256Only, None),
         ("hybrid-split-1B", ProbeProfile::HybridPqc, Some((1, 15))),
         ("hybrid-split-64B", ProbeProfile::HybridPqc, Some((64, 15))),
-        ("hybrid-split-256B", ProbeProfile::HybridPqc, Some((256, 15))),
-        ("hybrid-split-512B", ProbeProfile::HybridPqc, Some((512, 15))),
-        ("hybrid-split-1024B", ProbeProfile::HybridPqc, Some((1024, 15))),
-        ("hybrid-split-1350B", ProbeProfile::HybridPqc, Some((1350, 15))),
+        (
+            "hybrid-split-256B",
+            ProbeProfile::HybridPqc,
+            Some((256, 15)),
+        ),
+        (
+            "hybrid-split-512B",
+            ProbeProfile::HybridPqc,
+            Some((512, 15)),
+        ),
+        (
+            "hybrid-split-1024B",
+            ProbeProfile::HybridPqc,
+            Some((1024, 15)),
+        ),
+        (
+            "hybrid-split-1350B",
+            ProbeProfile::HybridPqc,
+            Some((1350, 15)),
+        ),
     ];
     for (label, profile, split) in profiles {
         let res = run_single_hello(&host, port, profile, split, timeout_ms).await;
@@ -350,7 +387,9 @@ pub async fn diagnose_target(raw: &str, default_port: u16, timeout_ms: u64) -> S
             res.selected_group.as_deref().unwrap_or("-"),
             res.is_hrr,
             res.client_hello_bytes,
-            res.server_hello_bytes.map(|v| format!("{v}B")).unwrap_or_else(|| "-".to_string()),
+            res.server_hello_bytes
+                .map(|v| format!("{v}B"))
+                .unwrap_or_else(|| "-".to_string()),
             res.error.as_deref().unwrap_or("")
         ));
     }

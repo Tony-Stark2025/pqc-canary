@@ -13,7 +13,9 @@ anyhow = "1.0"
 chrono = { version = "0.4", features = ["serde"] }
 clap = { version = "4.5", features = ["derive"] }
 getrandom = "0.2"
+ml-kem = { version = "0.3.8", features = ["getrandom"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 tokio = { version = "1.43", features = ["macros", "rt-multi-thread", "net", "io-util", "time", "fs", "sync"] }
+x25519-dalek = { version = "3.0.0", features = ["getrandom"] }
 x509-parser = "0.16"

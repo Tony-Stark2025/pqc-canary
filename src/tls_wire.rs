@@ -7,6 +7,8 @@
 //! - Plaintext TLS 1.2 `Certificate` chain byte-size & X.509 extraction
 
 use anyhow::{anyhow, bail, Result};
+use ml_kem::{kem::Kem, EncapsulationKey, KeyExport, MlKem768};
+use x25519_dalek::{EphemeralSecret, PublicKey as X25519PublicKey};
 
 pub const GROUP_X25519_MLKEM768: u16 = 0x11EC;
 pub const GROUP_SECP256R1_MLKEM768: u16 = 0x11EB;
@@ -24,10 +26,12 @@ pub const HELLO_RETRY_REQUEST_RANDOM: [u8; 32] = [
     0xC2, 0xA2, 0x11, 0x16, 0x7A, 0xBB, 0x8C, 0x5E, 0x07, 0x9E, 0x09, 0xE2, 0xC8, 0xA8, 0x33, 0x9C,
 ];
 
+#[cfg(test)]
 const MLKEM768_EK_LEN: usize = 1184;
 const X25519_PUB_LEN: usize = 32;
 #[cfg(test)]
 pub const X25519_MLKEM768_KEY_SHARE_LEN: usize = MLKEM768_EK_LEN + X25519_PUB_LEN; // 1216 bytes
+#[cfg(test)]
 const MLKEM_Q: u16 = 3329;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -145,28 +149,16 @@ fn fill_random(buf: &mut [u8]) -> Result<()> {
     getrandom::getrandom(buf).map_err(|e| anyhow!("OS RNG error: {e}"))
 }
 
-/// Generates a 1,184-byte ML-KEM-768 encapsulation key prefix whose 12-bit polynomial
-/// coefficients all pass FIPS 203 §7.2 modulus check (`< 3329`), plus a 32-byte seed `rho`.
-///
-/// Note: This is strictly for negotiation and wire-size/fragmentation probing. It does
-/// NOT derive a decapsulatable shared secret (see README roadmap for v0.2 decryption).
-fn generate_fips203_like_mlkem768_ek() -> Result<Vec<u8>> {
-    let mut ek = Vec::with_capacity(MLKEM768_EK_LEN);
-    let mut rnd = [0u8; 4];
-    // 1,152 bytes of t_hat = 768 coefficients packed in 256 triples of (12-bit c0, 12-bit c1).
-    for _ in 0..384 {
-        fill_random(&mut rnd)?;
-        let c0 = u16::from_le_bytes([rnd[0], rnd[1]]) % MLKEM_Q;
-        let c1 = u16::from_le_bytes([rnd[2], rnd[3]]) % MLKEM_Q;
-        ek.push((c0 & 0xFF) as u8);
-        ek.push((((c0 >> 8) & 0x0F) | ((c1 & 0x0F) << 4)) as u8);
-        ek.push(((c1 >> 4) & 0xFF) as u8);
-    }
-    let mut rho = [0u8; 32];
-    fill_random(&mut rho)?;
-    ek.extend_from_slice(&rho);
-    debug_assert_eq!(ek.len(), MLKEM768_EK_LEN);
-    Ok(ek)
+/// Generates a genuine FIPS 203 ML-KEM-768 encapsulation key (`1,184` bytes) using pure-Rust `ml-kem`.
+fn generate_real_mlkem768_ek() -> Vec<u8> {
+    let (_dk, ek): (_, EncapsulationKey<MlKem768>) = MlKem768::generate_keypair();
+    ek.to_bytes().to_vec()
+}
+
+/// Generates a genuine RFC 7748 X25519 ephemeral public key (`32` bytes) using pure-Rust `x25519-dalek`.
+fn generate_real_x25519_pub() -> [u8; X25519_PUB_LEN] {
+    let secret = EphemeralSecret::random();
+    X25519PublicKey::from(&secret).to_bytes()
 }
 
 fn push_u16(out: &mut Vec<u8>, v: u16) {
@@ -240,9 +232,7 @@ pub fn build_client_hello(sni: &str, profile: ProbeProfile) -> Result<ClientHell
 
     // Cipher suites (TLS 1.3 + common TLS 1.2 ECDHE suites + SCSV)
     let suites: &[u16] = match profile {
-        ProbeProfile::Tls12CertExtract => &[
-            0xC02B, 0xC02C, 0xC02F, 0xC030, 0xCCA9, 0xCCA8, 0x00FF,
-        ],
+        ProbeProfile::Tls12CertExtract => &[0xC02B, 0xC02C, 0xC02F, 0xC030, 0xCCA9, 0xCCA8, 0x00FF],
         _ => &[
             0x1301, 0x1302, 0x1303, 0xC02B, 0xC02C, 0xC02F, 0xC030, 0xCCA9, 0xCCA8, 0x00FF,
         ],
@@ -275,19 +265,21 @@ pub fn build_client_hello(sni: &str, profile: ProbeProfile) -> Result<ClientHell
                 GROUP_SECP256R1,
                 GROUP_SECP384R1,
             ];
-            push_ext(&mut exts, 0x000A, &build_supported_groups_extension(&groups));
+            push_ext(
+                &mut exts,
+                0x000A,
+                &build_supported_groups_extension(&groups),
+            );
             // supported_versions: TLS 1.3, TLS 1.2
             push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03]);
 
-            let mut ek_plus_x25519 = generate_fips203_like_mlkem768_ek()?;
-            let mut x25519_key = [0u8; X25519_PUB_LEN];
-            fill_random(&mut x25519_key)?;
-            ek_plus_x25519.extend_from_slice(&x25519_key);
+            let mut ek_plus_x25519 = generate_real_mlkem768_ek();
+            ek_plus_x25519.extend_from_slice(&generate_real_x25519_pub());
 
-            let mut x25519_fallback = [0u8; X25519_PUB_LEN];
-            fill_random(&mut x25519_fallback)?;
+            let x25519_fallback = generate_real_x25519_pub();
 
-            let mut shares = Vec::with_capacity(2 + 4 + ek_plus_x25519.len() + 4 + x25519_fallback.len());
+            let mut shares =
+                Vec::with_capacity(2 + 4 + ek_plus_x25519.len() + 4 + x25519_fallback.len());
             let entries_len = 4 + ek_plus_x25519.len() + 4 + x25519_fallback.len();
             push_u16(&mut shares, entries_len as u16);
             // Primary hybrid key share: X25519MLKEM768 (1,216 bytes)
@@ -309,13 +301,15 @@ pub fn build_client_hello(sni: &str, profile: ProbeProfile) -> Result<ClientHell
                 GROUP_SECP256R1,
                 GROUP_SECP384R1,
             ];
-            push_ext(&mut exts, 0x000A, &build_supported_groups_extension(&groups));
+            push_ext(
+                &mut exts,
+                0x000A,
+                &build_supported_groups_extension(&groups),
+            );
             push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03]);
 
-            let mut ek_plus_x25519 = generate_fips203_like_mlkem768_ek()?;
-            let mut x25519_key = [0u8; X25519_PUB_LEN];
-            fill_random(&mut x25519_key)?;
-            ek_plus_x25519.extend_from_slice(&x25519_key);
+            let mut ek_plus_x25519 = generate_real_mlkem768_ek();
+            ek_plus_x25519.extend_from_slice(&generate_real_x25519_pub());
 
             let mut shares = Vec::with_capacity(2 + 4 + ek_plus_x25519.len());
             push_u16(&mut shares, (4 + ek_plus_x25519.len()) as u16);
@@ -328,16 +322,20 @@ pub fn build_client_hello(sni: &str, profile: ProbeProfile) -> Result<ClientHell
         }
         ProbeProfile::P256Only => {
             let groups = [GROUP_SECP256R1, GROUP_SECP384R1];
-            push_ext(&mut exts, 0x000A, &build_supported_groups_extension(&groups));
+            push_ext(
+                &mut exts,
+                0x000A,
+                &build_supported_groups_extension(&groups),
+            );
             push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03]);
 
             // Uncompressed P-256 generator point G (always a valid curve point for probing).
             const P256_G: [u8; 65] = [
-                0x04,
-                0x6B, 0x17, 0xD1, 0xF2, 0xE1, 0x2C, 0x42, 0x47, 0xF8, 0xBC, 0xE6, 0xE5, 0x63, 0xA4, 0x40, 0xF2,
-                0x77, 0x03, 0x7D, 0x81, 0x2D, 0xEB, 0x33, 0xA0, 0xF4, 0xA1, 0x39, 0x45, 0xD8, 0x98, 0xC2, 0x96,
-                0x4F, 0xE3, 0x42, 0xE2, 0xFE, 0x1A, 0x7F, 0x9B, 0x8E, 0xE7, 0xEB, 0x4A, 0x7C, 0x0F, 0x9E, 0x16,
-                0x2B, 0xCE, 0x33, 0x57, 0x6B, 0x31, 0x5E, 0xCE, 0xCB, 0xB6, 0x40, 0x68, 0x37, 0xBF, 0x51, 0xF5,
+                0x04, 0x6B, 0x17, 0xD1, 0xF2, 0xE1, 0x2C, 0x42, 0x47, 0xF8, 0xBC, 0xE6, 0xE5, 0x63,
+                0xA4, 0x40, 0xF2, 0x77, 0x03, 0x7D, 0x81, 0x2D, 0xEB, 0x33, 0xA0, 0xF4, 0xA1, 0x39,
+                0x45, 0xD8, 0x98, 0xC2, 0x96, 0x4F, 0xE3, 0x42, 0xE2, 0xFE, 0x1A, 0x7F, 0x9B, 0x8E,
+                0xE7, 0xEB, 0x4A, 0x7C, 0x0F, 0x9E, 0x16, 0x2B, 0xCE, 0x33, 0x57, 0x6B, 0x31, 0x5E,
+                0xCE, 0xCB, 0xB6, 0x40, 0x68, 0x37, 0xBF, 0x51, 0xF5,
             ];
             let mut shares = Vec::with_capacity(2 + 4 + P256_G.len());
             push_u16(&mut shares, (4 + P256_G.len()) as u16);
@@ -350,11 +348,14 @@ pub fn build_client_hello(sni: &str, profile: ProbeProfile) -> Result<ClientHell
         }
         ProbeProfile::ClassicalOnly => {
             let groups = [GROUP_X25519, GROUP_SECP256R1, GROUP_SECP384R1];
-            push_ext(&mut exts, 0x000A, &build_supported_groups_extension(&groups));
+            push_ext(
+                &mut exts,
+                0x000A,
+                &build_supported_groups_extension(&groups),
+            );
             push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03]);
 
-            let mut x25519_key = [0u8; X25519_PUB_LEN];
-            fill_random(&mut x25519_key)?;
+            let x25519_key = generate_real_x25519_pub();
             let mut shares = Vec::with_capacity(2 + 4 + x25519_key.len());
             push_u16(&mut shares, (4 + x25519_key.len()) as u16);
             push_u16(&mut shares, GROUP_X25519);
@@ -366,7 +367,11 @@ pub fn build_client_hello(sni: &str, profile: ProbeProfile) -> Result<ClientHell
         }
         ProbeProfile::Tls12CertExtract => {
             let groups = [GROUP_X25519, GROUP_SECP256R1, GROUP_SECP384R1];
-            push_ext(&mut exts, 0x000A, &build_supported_groups_extension(&groups));
+            push_ext(
+                &mut exts,
+                0x000A,
+                &build_supported_groups_extension(&groups),
+            );
             push_ext(&mut exts, 0x002B, &[2, 0x03, 0x03]);
         }
     }
@@ -436,7 +441,11 @@ pub fn parse_server_record(content_type: u8, payload: &[u8]) -> Result<ServerRes
     let hs_len = read_u24(payload, 1)?;
     let hs_end = 4 + hs_len;
     if hs_end > payload.len() {
-        bail!("truncated ServerHello handshake ({} > {})", hs_end, payload.len());
+        bail!(
+            "truncated ServerHello handshake ({} > {})",
+            hs_end,
+            payload.len()
+        );
     }
     let body = &payload[4..hs_end];
     let mut off = 0;
@@ -450,7 +459,9 @@ pub fn parse_server_record(content_type: u8, payload: &[u8]) -> Result<ServerRes
     let is_hrr = body[off..off + 32] == HELLO_RETRY_REQUEST_RANDOM;
     off += 32;
 
-    let sid_len = *body.get(off).ok_or_else(|| anyhow!("missing session_id len"))? as usize;
+    let sid_len = *body
+        .get(off)
+        .ok_or_else(|| anyhow!("missing session_id len"))? as usize;
     off += 1 + sid_len;
     if off > body.len() {
         bail!("truncated session_id");
@@ -504,7 +515,9 @@ pub fn parse_server_record(content_type: u8, payload: &[u8]) -> Result<ServerRes
 }
 
 /// Scans concatenated TLS 1.2 handshake stream bytes for a plaintext `Certificate` message (`0x0B`).
-pub fn parse_tls12_certificate_message(handshake_stream: &[u8]) -> Result<Option<PlaintextCertChain>> {
+pub fn parse_tls12_certificate_message(
+    handshake_stream: &[u8],
+) -> Result<Option<PlaintextCertChain>> {
     let mut off = 0;
     while off + 4 <= handshake_stream.len() {
         let hs_type = handshake_stream[off];
@@ -560,10 +573,11 @@ mod tests {
         assert_eq!(pkt.record[1], 0x03);
         assert_eq!(pkt.record[2], 0x01);
 
-        // Verify FIPS 203 polynomial coefficients in the first 1,152 bytes of ek are < 3329
-        let ek = generate_fips203_like_mlkem768_ek().unwrap();
+        // Verify genuine FIPS 203 ML-KEM-768 encapsulation key is 1,184 bytes and all
+        // 12-bit polynomial coefficients in the first 1,152 bytes are < 3329.
+        let ek = generate_real_mlkem768_ek();
         assert_eq!(ek.len(), MLKEM768_EK_LEN);
-        for chunk in ek[..1152].chunks_exact(3) {
+        for chunk in ek[..1152].as_chunks::<3>().0 {
             let c0 = (chunk[0] as u16) | (((chunk[1] & 0x0F) as u16) << 8);
             let c1 = (((chunk[1] >> 4) & 0x0F) as u16) | ((chunk[2] as u16) << 4);
             assert!(c0 < MLKEM_Q);

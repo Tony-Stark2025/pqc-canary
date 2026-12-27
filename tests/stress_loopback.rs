@@ -92,7 +92,9 @@ async fn spawn_mock_server(mode: &'static str) -> String {
                         // Simulates a naive server that performs a single read() and resets
                         // if the entire ClientHello didn't arrive in the first TCP segment.
                         let mut buf = [0u8; 4096];
-                        let Ok(n) = sock.read(&mut buf).await else { return };
+                        let Ok(n) = sock.read(&mut buf).await else {
+                            return;
+                        };
                         if n < 5 {
                             return;
                         }
@@ -143,7 +145,8 @@ async fn run_cli(target: String) -> (i32, serde_json::Value) {
             .output()
             .expect("failed to execute pqc-canary");
         let code = out.status.code().unwrap_or(-1);
-        let val: serde_json::Value = serde_json::from_slice(&out.stdout).expect("valid JSON stdout");
+        let val: serde_json::Value =
+            serde_json::from_slice(&out.stdout).expect("valid JSON stdout");
         (code, val)
     })
     .await

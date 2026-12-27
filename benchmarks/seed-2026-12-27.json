@@ -3,7 +3,7 @@
     "target": "cloudflare.com:443",
     "host": "cloudflare.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:53.376330600+00:00",
+    "checked_at": "2026-12-27T20:07:20.392300300+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -16,7 +16,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 926,
+      "latency_ms": 389,
       "error": null
     },
     "fragmented_probe": {
@@ -30,7 +30,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 926,
+      "latency_ms": 438,
       "error": null
     },
     "classical_probe": {
@@ -44,7 +44,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 923,
+      "latency_ms": 396,
       "error": null
     },
     "cert_audit": {
@@ -60,7 +60,7 @@
       "not_before": "2026-11-03T22:47:56+00:00",
       "not_after": "2027-02-01T23:47:08+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 37.0,
+      "days_remaining": 36.2,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -72,7 +72,7 @@
     "target": "dash.cloudflare.com:443",
     "host": "dash.cloudflare.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:54.731975900+00:00",
+    "checked_at": "2026-12-27T20:07:20.429200800+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -85,7 +85,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 923,
+      "latency_ms": 394,
       "error": null
     },
     "fragmented_probe": {
@@ -99,7 +99,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 923,
+      "latency_ms": 439,
       "error": null
     },
     "classical_probe": {
@@ -113,23 +113,23 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1827,
+      "latency_ms": 390,
       "error": null
     },
     "cert_audit": {
       "inspected": true,
       "reason": null,
       "chain_depth": 3,
-      "chain_wire_bytes": 2488,
-      "leaf_der_bytes": 903,
+      "chain_wire_bytes": 2572,
+      "leaf_der_bytes": 967,
       "leaf_subject": "CN=dash.cloudflare.com",
-      "issuer": "C=US, O=Google Trust Services, CN=WE1",
-      "key_algorithm": "ECDSA-P256",
-      "signature_algorithm": "1.2.840.10045.4.3.2",
-      "not_before": "2026-12-13T18:16:24+00:00",
-      "not_after": "2027-02-11T17:16:21+00:00",
+      "issuer": "C=US, O=Google Trust Services, CN=WE6",
+      "key_algorithm": "ECDSA-P384",
+      "signature_algorithm": "1.2.840.10045.4.3.3",
+      "not_before": "2026-12-27T08:13:30+00:00",
+      "not_after": "2027-02-25T07:13:09+00:00",
       "lifetime_days": 60.0,
-      "days_remaining": 46.7,
+      "days_remaining": 59.5,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -141,7 +141,7 @@
     "target": "aws.amazon.com:443",
     "host": "aws.amazon.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:55.374880900+00:00",
+    "checked_at": "2026-12-27T20:07:24.309978900+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -154,7 +154,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 210,
+      "latency_ms": 169,
       "error": null
     },
     "fragmented_probe": {
@@ -168,7 +168,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 225,
+      "latency_ms": 212,
       "error": null
     },
     "classical_probe": {
@@ -182,7 +182,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 200,
+      "latency_ms": 169,
       "error": null
     },
     "cert_audit": {
@@ -198,7 +198,7 @@
       "not_before": "2026-08-19T00:00:00+00:00",
       "not_after": "2027-03-04T23:59:59+00:00",
       "lifetime_days": 198.0,
-      "days_remaining": 68.0,
+      "days_remaining": 67.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -210,7 +210,7 @@
     "target": "console.aws.amazon.com:443",
     "host": "console.aws.amazon.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:54.634180500+00:00",
+    "checked_at": "2026-12-27T20:07:25.254167300+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -223,7 +223,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1370,
+      "latency_ms": 709,
       "error": null
     },
     "fragmented_probe": {
@@ -237,7 +237,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1370,
+      "latency_ms": 707,
       "error": null
     },
     "classical_probe": {
@@ -251,7 +251,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1369,
+      "latency_ms": 715,
       "error": null
     },
     "cert_audit": {
@@ -267,7 +267,7 @@
       "not_before": "2026-09-20T00:00:00+00:00",
       "not_after": "2027-04-05T23:59:59+00:00",
       "lifetime_days": 198.0,
-      "days_remaining": 100.0,
+      "days_remaining": 99.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -279,7 +279,7 @@
     "target": "s3.amazonaws.com:443",
     "host": "s3.amazonaws.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:55.536257+00:00",
+    "checked_at": "2026-12-27T20:07:24.902018600+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -292,7 +292,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 2241,
+      "latency_ms": 439,
       "error": null
     },
     "fragmented_probe": {
@@ -301,12 +301,12 @@
       "key_share_bytes": 1216,
       "server_hello_bytes": 1215,
       "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "cipher_suite": "TLS_CHACHA20_POLY1305_SHA256",
       "selected_group": "X25519MLKEM768",
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 2214,
+      "latency_ms": 463,
       "error": null
     },
     "classical_probe": {
@@ -320,7 +320,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 2240,
+      "latency_ms": 443,
       "error": null
     },
     "cert_audit": {
@@ -336,7 +336,7 @@
       "not_before": "2026-09-20T00:00:00+00:00",
       "not_after": "2027-04-05T23:59:59+00:00",
       "lifetime_days": 198.0,
-      "days_remaining": 100.0,
+      "days_remaining": 99.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -348,7 +348,7 @@
     "target": "cloud.google.com:443",
     "host": "cloud.google.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:54.517863200+00:00",
+    "checked_at": "2026-12-27T20:07:25.437191400+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -361,7 +361,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1869,
+      "latency_ms": 710,
       "error": null
     },
     "fragmented_probe": {
@@ -375,7 +375,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1114,
+      "latency_ms": 618,
       "error": null
     },
     "classical_probe": {
@@ -389,7 +389,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1114,
+      "latency_ms": 579,
       "error": null
     },
     "cert_audit": {
@@ -405,7 +405,7 @@
       "not_before": "2026-11-30T08:34:09+00:00",
       "not_after": "2027-02-22T08:34:08+00:00",
       "lifetime_days": 84.0,
-      "days_remaining": 57.4,
+      "days_remaining": 56.5,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -417,7 +417,7 @@
     "target": "www.google.com:443",
     "host": "www.google.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:53.868068100+00:00",
+    "checked_at": "2026-12-27T20:07:24.456873500+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -430,7 +430,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 256,
+      "latency_ms": 171,
       "error": null
     },
     "fragmented_probe": {
@@ -444,7 +444,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 547,
+      "latency_ms": 166,
       "error": null
     },
     "classical_probe": {
@@ -458,7 +458,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1076,
+      "latency_ms": 137,
       "error": null
     },
     "cert_audit": {
@@ -474,7 +474,7 @@
       "not_before": "2026-11-30T08:37:04+00:00",
       "not_after": "2027-02-22T08:37:03+00:00",
       "lifetime_days": 84.0,
-      "days_remaining": 57.4,
+      "days_remaining": 56.5,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -486,7 +486,7 @@
     "target": "azure.microsoft.com:443",
     "host": "azure.microsoft.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:54.220247700+00:00",
+    "checked_at": "2026-12-27T20:07:24.352270+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -499,7 +499,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 191,
+      "latency_ms": 150,
       "error": null
     },
     "fragmented_probe": {
@@ -513,7 +513,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 216,
+      "latency_ms": 197,
       "error": null
     },
     "classical_probe": {
@@ -527,7 +527,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 191,
+      "latency_ms": 158,
       "error": null
     },
     "cert_audit": {
@@ -543,7 +543,7 @@
       "not_before": "2026-09-16T19:05:38+00:00",
       "not_after": "2027-04-02T19:05:38+00:00",
       "lifetime_days": 198.0,
-      "days_remaining": 96.8,
+      "days_remaining": 96.0,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -555,35 +555,35 @@
     "target": "portal.azure.com:443",
     "host": "portal.azure.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:03.352284800+00:00",
-    "verdict": "ERROR",
+    "checked_at": "2026-12-27T20:07:26.121022700+00:00",
+    "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
-      "status": "alert",
+      "status": "ok",
       "client_hello_bytes": 1442,
       "key_share_bytes": 1216,
-      "server_hello_bytes": null,
-      "tls_version": null,
-      "cipher_suite": null,
-      "selected_group": null,
-      "selected_group_id": null,
-      "is_pqc_hybrid": false,
+      "server_hello_bytes": 1215,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_256_GCM_SHA384",
+      "selected_group": "X25519MLKEM768",
+      "selected_group_id": 4588,
+      "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 841,
-      "error": "TLS alert (level=2, illegal_parameter)"
+      "latency_ms": 1657,
+      "error": null
     },
     "fragmented_probe": {
-      "status": "alert",
+      "status": "ok",
       "client_hello_bytes": 1442,
       "key_share_bytes": 1216,
-      "server_hello_bytes": null,
-      "tls_version": null,
-      "cipher_suite": null,
-      "selected_group": null,
-      "selected_group_id": null,
-      "is_pqc_hybrid": false,
+      "server_hello_bytes": 1215,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_256_GCM_SHA384",
+      "selected_group": "X25519MLKEM768",
+      "selected_group_id": 4588,
+      "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 924,
-      "error": "TLS alert (level=2, illegal_parameter)"
+      "latency_ms": 1781,
+      "error": null
     },
     "classical_probe": {
       "status": "hrr",
@@ -596,7 +596,7 @@
       "selected_group_id": 23,
       "is_pqc_hybrid": false,
       "is_hrr": true,
-      "latency_ms": 916,
+      "latency_ms": 988,
       "error": null
     },
     "cert_audit": {
@@ -612,7 +612,7 @@
       "not_before": "2026-11-28T18:01:23+00:00",
       "not_after": "2027-03-08T17:01:23+00:00",
       "lifetime_days": 100.0,
-      "days_remaining": 71.7,
+      "days_remaining": 70.9,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -624,7 +624,7 @@
     "target": "fastly.com:443",
     "host": "fastly.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:53.939816+00:00",
+    "checked_at": "2026-12-27T20:07:24.909269800+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -637,7 +637,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 923,
+      "latency_ms": 336,
       "error": null
     },
     "fragmented_probe": {
@@ -651,7 +651,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 923,
+      "latency_ms": 381,
       "error": null
     },
     "classical_probe": {
@@ -665,7 +665,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 923,
+      "latency_ms": 335,
       "error": null
     },
     "cert_audit": {
@@ -681,7 +681,7 @@
       "not_before": "2026-12-23T14:01:56+00:00",
       "not_after": "2027-01-22T14:01:55+00:00",
       "lifetime_days": 30.0,
-      "days_remaining": 26.6,
+      "days_remaining": 25.7,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "PASS",
@@ -693,7 +693,7 @@
     "target": "www.akamai.com:443",
     "host": "www.akamai.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:54.767927100+00:00",
+    "checked_at": "2026-12-27T20:07:19.997141200+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -706,7 +706,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 2076,
+      "latency_ms": 331,
       "error": null
     },
     "fragmented_probe": {
@@ -720,7 +720,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 2241,
+      "latency_ms": 346,
       "error": null
     },
     "classical_probe": {
@@ -734,7 +734,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 942,
+      "latency_ms": 338,
       "error": null
     },
     "cert_audit": {
@@ -750,7 +750,7 @@
       "not_before": "2026-10-04T00:00:00+00:00",
       "not_after": "2027-04-20T23:59:59+00:00",
       "lifetime_days": 199.0,
-      "days_remaining": 115.0,
+      "days_remaining": 114.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -762,7 +762,7 @@
     "target": "www.bunny.net:443",
     "host": "www.bunny.net",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:53.316240400+00:00",
+    "checked_at": "2026-12-27T20:07:19.892511600+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -775,7 +775,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 219,
+      "latency_ms": 196,
       "error": null
     },
     "fragmented_probe": {
@@ -789,7 +789,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 240,
+      "latency_ms": 233,
       "error": null
     },
     "classical_probe": {
@@ -803,7 +803,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 212,
+      "latency_ms": 190,
       "error": null
     },
     "cert_audit": {
@@ -819,7 +819,7 @@
       "not_before": "2026-11-18T13:18:08+00:00",
       "not_after": "2027-02-16T13:18:07+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 51.6,
+      "days_remaining": 50.7,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -831,7 +831,7 @@
     "target": "fly.io:443",
     "host": "fly.io",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:54.686124200+00:00",
+    "checked_at": "2026-12-27T20:07:20.389790600+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -844,7 +844,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1827,
+      "latency_ms": 384,
       "error": null
     },
     "fragmented_probe": {
@@ -858,7 +858,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 922,
+      "latency_ms": 420,
       "error": null
     },
     "classical_probe": {
@@ -872,7 +872,7 @@
       "selected_group_id": 24,
       "is_pqc_hybrid": false,
       "is_hrr": true,
-      "latency_ms": 921,
+      "latency_ms": 369,
       "error": null
     },
     "cert_audit": {
@@ -888,7 +888,7 @@
       "not_before": "2026-12-17T22:04:28+00:00",
       "not_after": "2027-03-17T22:04:27+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 80.9,
+      "days_remaining": 80.1,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -900,7 +900,7 @@
     "target": "render.com:443",
     "host": "render.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:54.710443900+00:00",
+    "checked_at": "2026-12-27T20:07:24.465539400+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -913,7 +913,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 921,
+      "latency_ms": 349,
       "error": null
     },
     "fragmented_probe": {
@@ -927,7 +927,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 921,
+      "latency_ms": 341,
       "error": null
     },
     "classical_probe": {
@@ -941,7 +941,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1825,
+      "latency_ms": 343,
       "error": null
     },
     "cert_audit": {
@@ -957,7 +957,7 @@
       "not_before": "2026-11-17T13:12:17+00:00",
       "not_after": "2027-02-15T14:12:10+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 50.6,
+      "days_remaining": 49.8,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -969,7 +969,7 @@
     "target": "railway.app:443",
     "host": "railway.app",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:54.735283300+00:00",
+    "checked_at": "2026-12-27T20:07:24.764261600+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -982,7 +982,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 904,
+      "latency_ms": 537,
       "error": null
     },
     "fragmented_probe": {
@@ -996,7 +996,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 904,
+      "latency_ms": 536,
       "error": null
     },
     "classical_probe": {
@@ -1010,23 +1010,23 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 904,
+      "latency_ms": 536,
       "error": null
     },
     "cert_audit": {
       "inspected": true,
       "reason": null,
       "chain_depth": 3,
-      "chain_wire_bytes": 2488,
-      "leaf_der_bytes": 903,
+      "chain_wire_bytes": 2539,
+      "leaf_der_bytes": 934,
       "leaf_subject": "CN=railway.app",
-      "issuer": "C=US, O=Google Trust Services, CN=WE1",
+      "issuer": "C=US, O=Google Trust Services, CN=WE6",
       "key_algorithm": "ECDSA-P256",
-      "signature_algorithm": "1.2.840.10045.4.3.2",
-      "not_before": "2026-10-29T02:10:37+00:00",
-      "not_after": "2027-01-27T03:10:18+00:00",
-      "lifetime_days": 90.0,
-      "days_remaining": 31.2,
+      "signature_algorithm": "1.2.840.10045.4.3.3",
+      "not_before": "2026-12-27T02:51:21+00:00",
+      "not_after": "2027-02-25T01:51:18+00:00",
+      "lifetime_days": 60.0,
+      "days_remaining": 59.2,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -1038,7 +1038,7 @@
     "target": "vercel.com:443",
     "host": "vercel.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:54.663390600+00:00",
+    "checked_at": "2026-12-27T20:07:24.621634800+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -1051,7 +1051,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 844,
+      "latency_ms": 501,
       "error": null
     },
     "fragmented_probe": {
@@ -1065,7 +1065,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 844,
+      "latency_ms": 551,
       "error": null
     },
     "classical_probe": {
@@ -1079,7 +1079,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 844,
+      "latency_ms": 541,
       "error": null
     },
     "cert_audit": {
@@ -1095,7 +1095,7 @@
       "not_before": "2026-11-27T03:47:20+00:00",
       "not_after": "2027-02-25T03:47:19+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 60.2,
+      "days_remaining": 59.3,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -1107,7 +1107,7 @@
     "target": "www.netlify.com:443",
     "host": "www.netlify.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:55.375502+00:00",
+    "checked_at": "2026-12-27T20:07:24.764649600+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -1120,7 +1120,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 857,
+      "latency_ms": 322,
       "error": null
     },
     "fragmented_probe": {
@@ -1134,7 +1134,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 886,
+      "latency_ms": 335,
       "error": null
     },
     "classical_probe": {
@@ -1148,7 +1148,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 824,
+      "latency_ms": 313,
       "error": null
     },
     "cert_audit": {
@@ -1164,7 +1164,7 @@
       "not_before": "2026-02-06T00:00:00+00:00",
       "not_after": "2027-02-05T23:59:59+00:00",
       "lifetime_days": 365.0,
-      "days_remaining": 41.0,
+      "days_remaining": 40.2,
       "sc081_200d": "FAIL",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -1176,7 +1176,7 @@
     "target": "www.digitalocean.com:443",
     "host": "www.digitalocean.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:54.724676700+00:00",
+    "checked_at": "2026-12-27T20:07:24.639584900+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -1189,7 +1189,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1826,
+      "latency_ms": 333,
       "error": null
     },
     "fragmented_probe": {
@@ -1203,7 +1203,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 923,
+      "latency_ms": 359,
       "error": null
     },
     "classical_probe": {
@@ -1217,7 +1217,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 922,
+      "latency_ms": 331,
       "error": null
     },
     "cert_audit": {
@@ -1233,7 +1233,7 @@
       "not_before": "2026-12-21T13:23:20+00:00",
       "not_after": "2027-03-21T13:23:19+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 84.6,
+      "days_remaining": 83.7,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -1245,7 +1245,7 @@
     "target": "www.hetzner.com:443",
     "host": "www.hetzner.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:55.536102400+00:00",
+    "checked_at": "2026-12-27T20:07:20.640069300+00:00",
     "verdict": "SILENT_DOWNGRADE",
     "hybrid_probe": {
       "status": "ok",
@@ -1258,7 +1258,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1368,
+      "latency_ms": 744,
       "error": null
     },
     "fragmented_probe": {
@@ -1272,7 +1272,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1369,
+      "latency_ms": 753,
       "error": null
     },
     "classical_probe": {
@@ -1286,7 +1286,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1368,
+      "latency_ms": 744,
       "error": null
     },
     "cert_audit": {
@@ -1302,7 +1302,7 @@
       "not_before": "2026-07-15T00:00:00+00:00",
       "not_after": "2027-01-29T23:59:59+00:00",
       "lifetime_days": 199.0,
-      "days_remaining": 34.0,
+      "days_remaining": 33.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -1317,7 +1317,7 @@
     "target": "www.ovhcloud.com:443",
     "host": "www.ovhcloud.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:54.634348300+00:00",
+    "checked_at": "2026-12-27T20:07:21.024748200+00:00",
     "verdict": "TLS12_ONLY",
     "hybrid_probe": {
       "status": "ok",
@@ -1330,7 +1330,7 @@
       "selected_group_id": null,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1436,
+      "latency_ms": 753,
       "error": null
     },
     "fragmented_probe": {
@@ -1344,7 +1344,7 @@
       "selected_group_id": null,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1438,
+      "latency_ms": 765,
       "error": null
     },
     "classical_probe": {
@@ -1358,7 +1358,7 @@
       "selected_group_id": null,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1410,
+      "latency_ms": 744,
       "error": null
     },
     "cert_audit": {
@@ -1374,7 +1374,7 @@
       "not_before": "2026-11-30T09:17:56+00:00",
       "not_after": "2027-02-28T09:17:55+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 63.4,
+      "days_remaining": 62.5,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -1388,7 +1388,7 @@
     "target": "www.scaleway.com:443",
     "host": "www.scaleway.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:03.643515700+00:00",
+    "checked_at": "2026-12-27T20:07:20.524042+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -1401,7 +1401,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 977,
+      "latency_ms": 490,
       "error": null
     },
     "fragmented_probe": {
@@ -1415,7 +1415,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1010,
+      "latency_ms": 500,
       "error": null
     },
     "classical_probe": {
@@ -1429,7 +1429,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 970,
+      "latency_ms": 476,
       "error": null
     },
     "cert_audit": {
@@ -1445,7 +1445,7 @@
       "not_before": "2026-01-19T00:00:00+00:00",
       "not_after": "2027-02-19T23:59:59+00:00",
       "lifetime_days": 397.0,
-      "days_remaining": 55.0,
+      "days_remaining": 54.2,
       "sc081_200d": "FAIL",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -1457,7 +1457,7 @@
     "target": "api.openai.com:443",
     "host": "api.openai.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:03.254607200+00:00",
+    "checked_at": "2026-12-27T20:07:20.391534600+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -1470,7 +1470,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 585,
+      "latency_ms": 380,
       "error": null
     },
     "fragmented_probe": {
@@ -1484,7 +1484,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 679,
+      "latency_ms": 422,
       "error": null
     },
     "classical_probe": {
@@ -1498,7 +1498,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 677,
+      "latency_ms": 368,
       "error": null
     },
     "cert_audit": {
@@ -1514,7 +1514,7 @@
       "not_before": "2026-11-03T03:44:41+00:00",
       "not_after": "2027-02-01T04:43:49+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 36.2,
+      "days_remaining": 35.4,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -1526,7 +1526,7 @@
     "target": "openai.com:443",
     "host": "openai.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:03.173984700+00:00",
+    "checked_at": "2026-12-27T20:07:23.444876800+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -1539,7 +1539,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 465,
+      "latency_ms": 272,
       "error": null
     },
     "fragmented_probe": {
@@ -1553,7 +1553,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 533,
+      "latency_ms": 494,
       "error": null
     },
     "classical_probe": {
@@ -1567,7 +1567,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 465,
+      "latency_ms": 212,
       "error": null
     },
     "cert_audit": {
@@ -1583,7 +1583,7 @@
       "not_before": "2026-11-14T05:25:41+00:00",
       "not_after": "2027-02-12T06:25:38+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 47.3,
+      "days_remaining": 46.4,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -1595,7 +1595,7 @@
     "target": "api.anthropic.com:443",
     "host": "api.anthropic.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:03.598171500+00:00",
+    "checked_at": "2026-12-27T20:07:23.730164200+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -1608,7 +1608,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 773,
+      "latency_ms": 336,
       "error": null
     },
     "fragmented_probe": {
@@ -1622,7 +1622,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 774,
+      "latency_ms": 385,
       "error": null
     },
     "classical_probe": {
@@ -1636,7 +1636,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 773,
+      "latency_ms": 355,
       "error": null
     },
     "cert_audit": {
@@ -1652,7 +1652,7 @@
       "not_before": "2026-11-19T18:50:10+00:00",
       "not_after": "2027-02-17T19:49:15+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 52.8,
+      "days_remaining": 52.0,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -1664,7 +1664,7 @@
     "target": "anthropic.com:443",
     "host": "anthropic.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:03.713694900+00:00",
+    "checked_at": "2026-12-27T20:07:23.655807500+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -1677,7 +1677,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 879,
+      "latency_ms": 347,
       "error": null
     },
     "fragmented_probe": {
@@ -1691,7 +1691,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 970,
+      "latency_ms": 443,
       "error": null
     },
     "classical_probe": {
@@ -1705,7 +1705,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 879,
+      "latency_ms": 377,
       "error": null
     },
     "cert_audit": {
@@ -1721,7 +1721,7 @@
       "not_before": "2026-11-03T18:24:44+00:00",
       "not_after": "2027-02-01T18:24:43+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 36.8,
+      "days_remaining": 35.9,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -1733,7 +1733,7 @@
     "target": "claude.ai:443",
     "host": "claude.ai",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:55.375369100+00:00",
+    "checked_at": "2026-12-27T20:07:24.011979300+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -1746,7 +1746,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 771,
+      "latency_ms": 346,
       "error": null
     },
     "fragmented_probe": {
@@ -1760,7 +1760,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 811,
+      "latency_ms": 583,
       "error": null
     },
     "classical_probe": {
@@ -1774,7 +1774,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 798,
+      "latency_ms": 537,
       "error": null
     },
     "cert_audit": {
@@ -1790,7 +1790,7 @@
       "not_before": "2026-11-08T13:43:37+00:00",
       "not_after": "2027-02-06T13:43:36+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 41.6,
+      "days_remaining": 40.7,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -1802,7 +1802,7 @@
     "target": "generativelanguage.googleapis.com:443",
     "host": "generativelanguage.googleapis.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:54.970426+00:00",
+    "checked_at": "2026-12-27T20:07:20.603884+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -1815,7 +1815,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 559,
+      "latency_ms": 733,
       "error": null
     },
     "fragmented_probe": {
@@ -1829,7 +1829,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 537,
+      "latency_ms": 718,
       "error": null
     },
     "classical_probe": {
@@ -1843,7 +1843,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 564,
+      "latency_ms": 714,
       "error": null
     },
     "cert_audit": {
@@ -1859,7 +1859,7 @@
       "not_before": "2026-11-30T08:36:05+00:00",
       "not_after": "2027-02-22T08:36:04+00:00",
       "lifetime_days": 84.0,
-      "days_remaining": 57.4,
+      "days_remaining": 56.5,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -1871,7 +1871,7 @@
     "target": "deepmind.google:443",
     "host": "deepmind.google",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:55.673277900+00:00",
+    "checked_at": "2026-12-27T20:07:23.996109500+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -1884,7 +1884,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 897,
+      "latency_ms": 336,
       "error": null
     },
     "fragmented_probe": {
@@ -1898,7 +1898,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 927,
+      "latency_ms": 417,
       "error": null
     },
     "classical_probe": {
@@ -1912,7 +1912,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 904,
+      "latency_ms": 418,
       "error": null
     },
     "cert_audit": {
@@ -1928,7 +1928,7 @@
       "not_before": "2026-12-04T14:45:29+00:00",
       "not_after": "2027-01-18T15:35:20+00:00",
       "lifetime_days": 45.0,
-      "days_remaining": 22.7,
+      "days_remaining": 21.8,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "PASS",
@@ -1940,7 +1940,7 @@
     "target": "huggingface.co:443",
     "host": "huggingface.co",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:56.905230400+00:00",
+    "checked_at": "2026-12-27T20:07:23.799700300+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -1953,7 +1953,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1636,
+      "latency_ms": 347,
       "error": null
     },
     "fragmented_probe": {
@@ -1967,7 +1967,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 902,
+      "latency_ms": 358,
       "error": null
     },
     "classical_probe": {
@@ -1981,7 +1981,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 901,
+      "latency_ms": 346,
       "error": null
     },
     "cert_audit": {
@@ -1997,7 +1997,7 @@
       "not_before": "2026-08-14T00:00:00+00:00",
       "not_after": "2027-02-27T23:59:59+00:00",
       "lifetime_days": 198.0,
-      "days_remaining": 63.0,
+      "days_remaining": 62.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -2009,7 +2009,7 @@
     "target": "api.cohere.com:443",
     "host": "api.cohere.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:55.439053+00:00",
+    "checked_at": "2026-12-27T20:07:24.008212300+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -2022,7 +2022,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 371,
+      "latency_ms": 342,
       "error": null
     },
     "fragmented_probe": {
@@ -2036,7 +2036,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 365,
+      "latency_ms": 571,
       "error": null
     },
     "classical_probe": {
@@ -2050,7 +2050,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 353,
+      "latency_ms": 545,
       "error": null
     },
     "cert_audit": {
@@ -2066,7 +2066,7 @@
       "not_before": "2026-11-18T09:58:24+00:00",
       "not_after": "2027-02-16T09:58:23+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 51.4,
+      "days_remaining": 50.6,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -2078,7 +2078,7 @@
     "target": "api.mistral.ai:443",
     "host": "api.mistral.ai",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:55.109930800+00:00",
+    "checked_at": "2026-12-27T20:07:24.251577400+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -2091,7 +2091,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 133,
+      "latency_ms": 404,
       "error": null
     },
     "fragmented_probe": {
@@ -2105,7 +2105,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 140,
+      "latency_ms": 409,
       "error": null
     },
     "classical_probe": {
@@ -2119,7 +2119,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 133,
+      "latency_ms": 401,
       "error": null
     },
     "cert_audit": {
@@ -2135,7 +2135,7 @@
       "not_before": "2026-12-19T09:09:43+00:00",
       "not_after": "2027-02-17T08:09:33+00:00",
       "lifetime_days": 60.0,
-      "days_remaining": 52.4,
+      "days_remaining": 51.5,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -2147,7 +2147,7 @@
     "target": "api.perplexity.ai:443",
     "host": "api.perplexity.ai",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:55.893393200+00:00",
+    "checked_at": "2026-12-27T20:07:24.149225300+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -2160,7 +2160,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 849,
+      "latency_ms": 443,
       "error": null
     },
     "fragmented_probe": {
@@ -2174,7 +2174,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 849,
+      "latency_ms": 450,
       "error": null
     },
     "classical_probe": {
@@ -2188,7 +2188,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 147,
+      "latency_ms": 431,
       "error": null
     },
     "cert_audit": {
@@ -2204,7 +2204,7 @@
       "not_before": "2026-12-11T14:09:00+00:00",
       "not_after": "2027-03-11T14:08:59+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 74.6,
+      "days_remaining": 73.8,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -2216,7 +2216,7 @@
     "target": "api.groq.com:443",
     "host": "api.groq.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:56.061148900+00:00",
+    "checked_at": "2026-12-27T20:07:24.277213800+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -2229,7 +2229,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 830,
+      "latency_ms": 373,
       "error": null
     },
     "fragmented_probe": {
@@ -2243,7 +2243,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 816,
+      "latency_ms": 396,
       "error": null
     },
     "classical_probe": {
@@ -2257,7 +2257,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1051,
+      "latency_ms": 371,
       "error": null
     },
     "cert_audit": {
@@ -2273,7 +2273,7 @@
       "not_before": "2026-11-04T09:52:01+00:00",
       "not_after": "2027-02-02T10:51:57+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 37.5,
+      "days_remaining": 36.6,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -2285,7 +2285,7 @@
     "target": "api.together.xyz:443",
     "host": "api.together.xyz",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:55.603853+00:00",
+    "checked_at": "2026-12-27T20:07:20.474544500+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -2298,7 +2298,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 645,
+      "latency_ms": 262,
       "error": null
     },
     "fragmented_probe": {
@@ -2312,7 +2312,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 649,
+      "latency_ms": 236,
       "error": null
     },
     "classical_probe": {
@@ -2326,7 +2326,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 650,
+      "latency_ms": 472,
       "error": null
     },
     "cert_audit": {
@@ -2342,7 +2342,7 @@
       "not_before": "2026-11-02T09:34:51+00:00",
       "not_after": "2027-01-31T10:34:34+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 35.5,
+      "days_remaining": 34.6,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -2354,7 +2354,7 @@
     "target": "replicate.com:443",
     "host": "replicate.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:55.889515900+00:00",
+    "checked_at": "2026-12-27T20:07:20.464310200+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -2367,7 +2367,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 803,
+      "latency_ms": 496,
       "error": null
     },
     "fragmented_probe": {
@@ -2381,7 +2381,496 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 803,
+      "latency_ms": 429,
+      "error": null
+    },
+    "classical_probe": {
+      "status": "ok",
+      "client_hello_bytes": 217,
+      "key_share_bytes": 32,
+      "server_hello_bytes": 127,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "x25519",
+      "selected_group_id": 29,
+      "is_pqc_hybrid": false,
+      "is_hrr": false,
+      "latency_ms": 370,
+      "error": null
+    },
+    "cert_audit": {
+      "inspected": true,
+      "reason": null,
+      "chain_depth": 3,
+      "chain_wire_bytes": 2576,
+      "leaf_der_bytes": 971,
+      "leaf_subject": "CN=replicate.com",
+      "issuer": "C=US, O=Google Trust Services, CN=WE6",
+      "key_algorithm": "ECDSA-P256",
+      "signature_algorithm": "1.2.840.10045.4.3.3",
+      "not_before": "2026-12-23T17:22:53+00:00",
+      "not_after": "2027-02-21T16:22:50+00:00",
+      "lifetime_days": 60.0,
+      "days_remaining": 55.8,
+      "sc081_200d": "PASS",
+      "sc081_100d": "PASS",
+      "sc081_47d": "FAIL",
+      "quantum_leaf_status": "quantum_vulnerable_shor"
+    },
+    "notes": []
+  },
+  {
+    "target": "openrouter.ai:443",
+    "host": "openrouter.ai",
+    "port": 443,
+    "checked_at": "2026-12-27T20:07:20.392863700+00:00",
+    "verdict": "PQC_ACTIVE",
+    "hybrid_probe": {
+      "status": "ok",
+      "client_hello_bytes": 1439,
+      "key_share_bytes": 1216,
+      "server_hello_bytes": 1215,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "X25519MLKEM768",
+      "selected_group_id": 4588,
+      "is_pqc_hybrid": true,
+      "is_hrr": false,
+      "latency_ms": 376,
+      "error": null
+    },
+    "fragmented_probe": {
+      "status": "ok",
+      "client_hello_bytes": 1439,
+      "key_share_bytes": 1216,
+      "server_hello_bytes": 1215,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "X25519MLKEM768",
+      "selected_group_id": 4588,
+      "is_pqc_hybrid": true,
+      "is_hrr": false,
+      "latency_ms": 433,
+      "error": null
+    },
+    "classical_probe": {
+      "status": "ok",
+      "client_hello_bytes": 217,
+      "key_share_bytes": 32,
+      "server_hello_bytes": 127,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "x25519",
+      "selected_group_id": 29,
+      "is_pqc_hybrid": false,
+      "is_hrr": false,
+      "latency_ms": 376,
+      "error": null
+    },
+    "cert_audit": {
+      "inspected": true,
+      "reason": null,
+      "chain_depth": 3,
+      "chain_wire_bytes": 2550,
+      "leaf_der_bytes": 965,
+      "leaf_subject": "CN=openrouter.ai",
+      "issuer": "C=US, O=Google Trust Services, CN=WE1",
+      "key_algorithm": "ECDSA-P256",
+      "signature_algorithm": "1.2.840.10045.4.3.2",
+      "not_before": "2026-12-15T05:34:14+00:00",
+      "not_after": "2027-02-13T04:32:05+00:00",
+      "lifetime_days": 60.0,
+      "days_remaining": 47.4,
+      "sc081_200d": "PASS",
+      "sc081_100d": "PASS",
+      "sc081_47d": "FAIL",
+      "quantum_leaf_status": "quantum_vulnerable_shor"
+    },
+    "notes": []
+  },
+  {
+    "target": "cursor.com:443",
+    "host": "cursor.com",
+    "port": 443,
+    "checked_at": "2026-12-27T20:07:20.628756400+00:00",
+    "verdict": "PQC_ACTIVE",
+    "hybrid_probe": {
+      "status": "ok",
+      "client_hello_bytes": 1436,
+      "key_share_bytes": 1216,
+      "server_hello_bytes": 1215,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "X25519MLKEM768",
+      "selected_group_id": 4588,
+      "is_pqc_hybrid": true,
+      "is_hrr": false,
+      "latency_ms": 732,
+      "error": null
+    },
+    "fragmented_probe": {
+      "status": "ok",
+      "client_hello_bytes": 1436,
+      "key_share_bytes": 1216,
+      "server_hello_bytes": 1215,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "X25519MLKEM768",
+      "selected_group_id": 4588,
+      "is_pqc_hybrid": true,
+      "is_hrr": false,
+      "latency_ms": 724,
+      "error": null
+    },
+    "classical_probe": {
+      "status": "ok",
+      "client_hello_bytes": 214,
+      "key_share_bytes": 32,
+      "server_hello_bytes": 127,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "x25519",
+      "selected_group_id": 29,
+      "is_pqc_hybrid": false,
+      "is_hrr": false,
+      "latency_ms": 732,
+      "error": null
+    },
+    "cert_audit": {
+      "inspected": true,
+      "reason": null,
+      "chain_depth": 3,
+      "chain_wire_bytes": 4057,
+      "leaf_der_bytes": 1267,
+      "leaf_subject": "CN=cursor.com",
+      "issuer": "C=US, O=Let's Encrypt, CN=YR2",
+      "key_algorithm": "RSA-2048",
+      "signature_algorithm": "1.2.840.113549.1.1.11",
+      "not_before": "2026-12-27T14:48:58+00:00",
+      "not_after": "2027-03-27T14:48:57+00:00",
+      "lifetime_days": 90.0,
+      "days_remaining": 89.8,
+      "sc081_200d": "PASS",
+      "sc081_100d": "PASS",
+      "sc081_47d": "FAIL",
+      "quantum_leaf_status": "quantum_vulnerable_shor"
+    },
+    "notes": []
+  },
+  {
+    "target": "replit.com:443",
+    "host": "replit.com",
+    "port": 443,
+    "checked_at": "2026-12-27T20:07:24.922599300+00:00",
+    "verdict": "PQC_ACTIVE",
+    "hybrid_probe": {
+      "status": "ok",
+      "client_hello_bytes": 1436,
+      "key_share_bytes": 1216,
+      "server_hello_bytes": 1215,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "X25519MLKEM768",
+      "selected_group_id": 4588,
+      "is_pqc_hybrid": true,
+      "is_hrr": false,
+      "latency_ms": 263,
+      "error": null
+    },
+    "fragmented_probe": {
+      "status": "ok",
+      "client_hello_bytes": 1436,
+      "key_share_bytes": 1216,
+      "server_hello_bytes": 1215,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "X25519MLKEM768",
+      "selected_group_id": 4588,
+      "is_pqc_hybrid": true,
+      "is_hrr": false,
+      "latency_ms": 297,
+      "error": null
+    },
+    "classical_probe": {
+      "status": "ok",
+      "client_hello_bytes": 214,
+      "key_share_bytes": 32,
+      "server_hello_bytes": 127,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "x25519",
+      "selected_group_id": 29,
+      "is_pqc_hybrid": false,
+      "is_hrr": false,
+      "latency_ms": 259,
+      "error": null
+    },
+    "cert_audit": {
+      "inspected": true,
+      "reason": null,
+      "chain_depth": 3,
+      "chain_wire_bytes": 2485,
+      "leaf_der_bytes": 900,
+      "leaf_subject": "CN=replit.com",
+      "issuer": "C=US, O=Google Trust Services, CN=WE1",
+      "key_algorithm": "ECDSA-P256",
+      "signature_algorithm": "1.2.840.10045.4.3.2",
+      "not_before": "2026-11-08T10:15:05+00:00",
+      "not_after": "2027-02-06T11:14:56+00:00",
+      "lifetime_days": 90.0,
+      "days_remaining": 40.6,
+      "sc081_200d": "PASS",
+      "sc081_100d": "PASS",
+      "sc081_47d": "FAIL",
+      "quantum_leaf_status": "quantum_vulnerable_shor"
+    },
+    "notes": []
+  },
+  {
+    "target": "github.com:443",
+    "host": "github.com",
+    "port": 443,
+    "checked_at": "2026-12-27T20:07:25.045953700+00:00",
+    "verdict": "SILENT_DOWNGRADE",
+    "hybrid_probe": {
+      "status": "ok",
+      "client_hello_bytes": 1436,
+      "key_share_bytes": 1216,
+      "server_hello_bytes": 127,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "x25519",
+      "selected_group_id": 29,
+      "is_pqc_hybrid": false,
+      "is_hrr": false,
+      "latency_ms": 428,
+      "error": null
+    },
+    "fragmented_probe": {
+      "status": "ok",
+      "client_hello_bytes": 1436,
+      "key_share_bytes": 1216,
+      "server_hello_bytes": 127,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "x25519",
+      "selected_group_id": 29,
+      "is_pqc_hybrid": false,
+      "is_hrr": false,
+      "latency_ms": 456,
+      "error": null
+    },
+    "classical_probe": {
+      "status": "ok",
+      "client_hello_bytes": 214,
+      "key_share_bytes": 32,
+      "server_hello_bytes": 127,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "x25519",
+      "selected_group_id": 29,
+      "is_pqc_hybrid": false,
+      "is_hrr": false,
+      "latency_ms": 450,
+      "error": null
+    },
+    "cert_audit": {
+      "inspected": true,
+      "reason": null,
+      "chain_depth": 3,
+      "chain_wire_bytes": 2741,
+      "leaf_der_bytes": 1016,
+      "leaf_subject": "CN=github.com",
+      "issuer": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV E36",
+      "key_algorithm": "ECDSA-P256",
+      "signature_algorithm": "1.2.840.10045.4.3.2",
+      "not_before": "2026-10-30T00:00:00+00:00",
+      "not_after": "2027-01-27T23:59:59+00:00",
+      "lifetime_days": 90.0,
+      "days_remaining": 31.2,
+      "sc081_200d": "PASS",
+      "sc081_100d": "PASS",
+      "sc081_47d": "FAIL",
+      "quantum_leaf_status": "quantum_vulnerable_shor"
+    },
+    "notes": [
+      "offered X25519MLKEM768 (1216B) but server negotiated x25519",
+      "silent classical fallback: endpoint stays reachable without PQC"
+    ]
+  },
+  {
+    "target": "api.github.com:443",
+    "host": "api.github.com",
+    "port": 443,
+    "checked_at": "2026-12-27T20:07:20.631380900+00:00",
+    "verdict": "SILENT_DOWNGRADE",
+    "hybrid_probe": {
+      "status": "ok",
+      "client_hello_bytes": 1440,
+      "key_share_bytes": 1216,
+      "server_hello_bytes": 127,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "x25519",
+      "selected_group_id": 29,
+      "is_pqc_hybrid": false,
+      "is_hrr": false,
+      "latency_ms": 641,
+      "error": null
+    },
+    "fragmented_probe": {
+      "status": "ok",
+      "client_hello_bytes": 1440,
+      "key_share_bytes": 1216,
+      "server_hello_bytes": 127,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "x25519",
+      "selected_group_id": 29,
+      "is_pqc_hybrid": false,
+      "is_hrr": false,
+      "latency_ms": 742,
+      "error": null
+    },
+    "classical_probe": {
+      "status": "ok",
+      "client_hello_bytes": 218,
+      "key_share_bytes": 32,
+      "server_hello_bytes": 127,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "x25519",
+      "selected_group_id": 29,
+      "is_pqc_hybrid": false,
+      "is_hrr": false,
+      "latency_ms": 643,
+      "error": null
+    },
+    "cert_audit": {
+      "inspected": true,
+      "reason": null,
+      "chain_depth": 4,
+      "chain_wire_bytes": 3425,
+      "leaf_der_bytes": 928,
+      "leaf_subject": "CN=*.github.com",
+      "issuer": "C=US, O=Let's Encrypt, CN=YE2",
+      "key_algorithm": "ECDSA-P256",
+      "signature_algorithm": "1.2.840.10045.4.3.3",
+      "not_before": "2026-12-26T00:16:16+00:00",
+      "not_after": "2027-03-26T00:16:15+00:00",
+      "lifetime_days": 90.0,
+      "days_remaining": 88.2,
+      "sc081_200d": "PASS",
+      "sc081_100d": "PASS",
+      "sc081_47d": "FAIL",
+      "quantum_leaf_status": "quantum_vulnerable_shor"
+    },
+    "notes": [
+      "offered X25519MLKEM768 (1216B) but server negotiated x25519",
+      "silent classical fallback: endpoint stays reachable without PQC"
+    ]
+  },
+  {
+    "target": "gitlab.com:443",
+    "host": "gitlab.com",
+    "port": 443,
+    "checked_at": "2026-12-27T20:07:23.598873500+00:00",
+    "verdict": "PQC_ACTIVE",
+    "hybrid_probe": {
+      "status": "ok",
+      "client_hello_bytes": 1436,
+      "key_share_bytes": 1216,
+      "server_hello_bytes": 1215,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "X25519MLKEM768",
+      "selected_group_id": 4588,
+      "is_pqc_hybrid": true,
+      "is_hrr": false,
+      "latency_ms": 210,
+      "error": null
+    },
+    "fragmented_probe": {
+      "status": "ok",
+      "client_hello_bytes": 1436,
+      "key_share_bytes": 1216,
+      "server_hello_bytes": 1215,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "X25519MLKEM768",
+      "selected_group_id": 4588,
+      "is_pqc_hybrid": true,
+      "is_hrr": false,
+      "latency_ms": 483,
+      "error": null
+    },
+    "classical_probe": {
+      "status": "ok",
+      "client_hello_bytes": 214,
+      "key_share_bytes": 32,
+      "server_hello_bytes": 127,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "x25519",
+      "selected_group_id": 29,
+      "is_pqc_hybrid": false,
+      "is_hrr": false,
+      "latency_ms": 473,
+      "error": null
+    },
+    "cert_audit": {
+      "inspected": true,
+      "reason": null,
+      "chain_depth": 3,
+      "chain_wire_bytes": 5069,
+      "leaf_der_bytes": 1748,
+      "leaf_subject": "CN=gitlab.com",
+      "issuer": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
+      "key_algorithm": "RSA-2048",
+      "signature_algorithm": "1.2.840.113549.1.1.11",
+      "not_before": "2026-10-26T00:00:00+00:00",
+      "not_after": "2027-05-12T23:59:59+00:00",
+      "lifetime_days": 199.0,
+      "days_remaining": 136.2,
+      "sc081_200d": "PASS",
+      "sc081_100d": "FAIL",
+      "sc081_47d": "FAIL",
+      "quantum_leaf_status": "quantum_vulnerable_shor"
+    },
+    "notes": []
+  },
+  {
+    "target": "bitbucket.org:443",
+    "host": "bitbucket.org",
+    "port": 443,
+    "checked_at": "2026-12-27T20:07:24.037637200+00:00",
+    "verdict": "PQC_ACTIVE",
+    "hybrid_probe": {
+      "status": "ok",
+      "client_hello_bytes": 1439,
+      "key_share_bytes": 1216,
+      "server_hello_bytes": 1215,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "X25519MLKEM768",
+      "selected_group_id": 4588,
+      "is_pqc_hybrid": true,
+      "is_hrr": false,
+      "latency_ms": 641,
+      "error": null
+    },
+    "fragmented_probe": {
+      "status": "ok",
+      "client_hello_bytes": 1439,
+      "key_share_bytes": 1216,
+      "server_hello_bytes": 1215,
+      "tls_version": "TLS 1.3",
+      "cipher_suite": "TLS_AES_128_GCM_SHA256",
+      "selected_group": "X25519MLKEM768",
+      "selected_group_id": 4588,
+      "is_pqc_hybrid": true,
+      "is_hrr": false,
+      "latency_ms": 540,
       "error": null
     },
     "classical_probe": {
@@ -2402,495 +2891,6 @@
       "inspected": true,
       "reason": null,
       "chain_depth": 3,
-      "chain_wire_bytes": 2576,
-      "leaf_der_bytes": 971,
-      "leaf_subject": "CN=replicate.com",
-      "issuer": "C=US, O=Google Trust Services, CN=WE6",
-      "key_algorithm": "ECDSA-P256",
-      "signature_algorithm": "1.2.840.10045.4.3.3",
-      "not_before": "2026-12-23T17:22:53+00:00",
-      "not_after": "2027-02-21T16:22:50+00:00",
-      "lifetime_days": 60.0,
-      "days_remaining": 56.7,
-      "sc081_200d": "PASS",
-      "sc081_100d": "PASS",
-      "sc081_47d": "FAIL",
-      "quantum_leaf_status": "quantum_vulnerable_shor"
-    },
-    "notes": []
-  },
-  {
-    "target": "openrouter.ai:443",
-    "host": "openrouter.ai",
-    "port": 443,
-    "checked_at": "2026-12-26T23:31:55.888562300+00:00",
-    "verdict": "PQC_ACTIVE",
-    "hybrid_probe": {
-      "status": "ok",
-      "client_hello_bytes": 1439,
-      "key_share_bytes": 1216,
-      "server_hello_bytes": 1215,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "X25519MLKEM768",
-      "selected_group_id": 4588,
-      "is_pqc_hybrid": true,
-      "is_hrr": false,
-      "latency_ms": 800,
-      "error": null
-    },
-    "fragmented_probe": {
-      "status": "ok",
-      "client_hello_bytes": 1439,
-      "key_share_bytes": 1216,
-      "server_hello_bytes": 1215,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "X25519MLKEM768",
-      "selected_group_id": 4588,
-      "is_pqc_hybrid": true,
-      "is_hrr": false,
-      "latency_ms": 639,
-      "error": null
-    },
-    "classical_probe": {
-      "status": "ok",
-      "client_hello_bytes": 217,
-      "key_share_bytes": 32,
-      "server_hello_bytes": 127,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "x25519",
-      "selected_group_id": 29,
-      "is_pqc_hybrid": false,
-      "is_hrr": false,
-      "latency_ms": 791,
-      "error": null
-    },
-    "cert_audit": {
-      "inspected": true,
-      "reason": null,
-      "chain_depth": 3,
-      "chain_wire_bytes": 2550,
-      "leaf_der_bytes": 965,
-      "leaf_subject": "CN=openrouter.ai",
-      "issuer": "C=US, O=Google Trust Services, CN=WE1",
-      "key_algorithm": "ECDSA-P256",
-      "signature_algorithm": "1.2.840.10045.4.3.2",
-      "not_before": "2026-12-15T05:34:14+00:00",
-      "not_after": "2027-02-13T04:32:05+00:00",
-      "lifetime_days": 60.0,
-      "days_remaining": 48.2,
-      "sc081_200d": "PASS",
-      "sc081_100d": "PASS",
-      "sc081_47d": "FAIL",
-      "quantum_leaf_status": "quantum_vulnerable_shor"
-    },
-    "notes": []
-  },
-  {
-    "target": "cursor.com:443",
-    "host": "cursor.com",
-    "port": 443,
-    "checked_at": "2026-12-26T23:31:56.040628400+00:00",
-    "verdict": "PQC_ACTIVE",
-    "hybrid_probe": {
-      "status": "ok",
-      "client_hello_bytes": 1436,
-      "key_share_bytes": 1216,
-      "server_hello_bytes": 1215,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "X25519MLKEM768",
-      "selected_group_id": 4588,
-      "is_pqc_hybrid": true,
-      "is_hrr": false,
-      "latency_ms": 937,
-      "error": null
-    },
-    "fragmented_probe": {
-      "status": "ok",
-      "client_hello_bytes": 1436,
-      "key_share_bytes": 1216,
-      "server_hello_bytes": 1215,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "X25519MLKEM768",
-      "selected_group_id": 4588,
-      "is_pqc_hybrid": true,
-      "is_hrr": false,
-      "latency_ms": 946,
-      "error": null
-    },
-    "classical_probe": {
-      "status": "ok",
-      "client_hello_bytes": 214,
-      "key_share_bytes": 32,
-      "server_hello_bytes": 127,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "x25519",
-      "selected_group_id": 29,
-      "is_pqc_hybrid": false,
-      "is_hrr": false,
-      "latency_ms": 974,
-      "error": null
-    },
-    "cert_audit": {
-      "inspected": true,
-      "reason": null,
-      "chain_depth": 3,
-      "chain_wire_bytes": 4055,
-      "leaf_der_bytes": 1265,
-      "leaf_subject": "CN=cursor.com",
-      "issuer": "C=US, O=Let's Encrypt, CN=YR2",
-      "key_algorithm": "RSA-2048",
-      "signature_algorithm": "1.2.840.113549.1.1.11",
-      "not_before": "2026-10-27T10:27:35+00:00",
-      "not_after": "2027-01-25T10:27:34+00:00",
-      "lifetime_days": 90.0,
-      "days_remaining": 29.5,
-      "sc081_200d": "PASS",
-      "sc081_100d": "PASS",
-      "sc081_47d": "FAIL",
-      "quantum_leaf_status": "quantum_vulnerable_shor"
-    },
-    "notes": []
-  },
-  {
-    "target": "replit.com:443",
-    "host": "replit.com",
-    "port": 443,
-    "checked_at": "2026-12-26T23:31:55.673903100+00:00",
-    "verdict": "PQC_ACTIVE",
-    "hybrid_probe": {
-      "status": "ok",
-      "client_hello_bytes": 1436,
-      "key_share_bytes": 1216,
-      "server_hello_bytes": 1215,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "X25519MLKEM768",
-      "selected_group_id": 4588,
-      "is_pqc_hybrid": true,
-      "is_hrr": false,
-      "latency_ms": 565,
-      "error": null
-    },
-    "fragmented_probe": {
-      "status": "ok",
-      "client_hello_bytes": 1436,
-      "key_share_bytes": 1216,
-      "server_hello_bytes": 1215,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "X25519MLKEM768",
-      "selected_group_id": 4588,
-      "is_pqc_hybrid": true,
-      "is_hrr": false,
-      "latency_ms": 565,
-      "error": null
-    },
-    "classical_probe": {
-      "status": "ok",
-      "client_hello_bytes": 214,
-      "key_share_bytes": 32,
-      "server_hello_bytes": 127,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "x25519",
-      "selected_group_id": 29,
-      "is_pqc_hybrid": false,
-      "is_hrr": false,
-      "latency_ms": 565,
-      "error": null
-    },
-    "cert_audit": {
-      "inspected": true,
-      "reason": null,
-      "chain_depth": 3,
-      "chain_wire_bytes": 2485,
-      "leaf_der_bytes": 900,
-      "leaf_subject": "CN=replit.com",
-      "issuer": "C=US, O=Google Trust Services, CN=WE1",
-      "key_algorithm": "ECDSA-P256",
-      "signature_algorithm": "1.2.840.10045.4.3.2",
-      "not_before": "2026-11-08T10:15:05+00:00",
-      "not_after": "2027-02-06T11:14:56+00:00",
-      "lifetime_days": 90.0,
-      "days_remaining": 41.5,
-      "sc081_200d": "PASS",
-      "sc081_100d": "PASS",
-      "sc081_47d": "FAIL",
-      "quantum_leaf_status": "quantum_vulnerable_shor"
-    },
-    "notes": []
-  },
-  {
-    "target": "github.com:443",
-    "host": "github.com",
-    "port": 443,
-    "checked_at": "2026-12-26T23:31:56.061497900+00:00",
-    "verdict": "SILENT_DOWNGRADE",
-    "hybrid_probe": {
-      "status": "ok",
-      "client_hello_bytes": 1436,
-      "key_share_bytes": 1216,
-      "server_hello_bytes": 127,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "x25519",
-      "selected_group_id": 29,
-      "is_pqc_hybrid": false,
-      "is_hrr": false,
-      "latency_ms": 650,
-      "error": null
-    },
-    "fragmented_probe": {
-      "status": "ok",
-      "client_hello_bytes": 1436,
-      "key_share_bytes": 1216,
-      "server_hello_bytes": 127,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "x25519",
-      "selected_group_id": 29,
-      "is_pqc_hybrid": false,
-      "is_hrr": false,
-      "latency_ms": 650,
-      "error": null
-    },
-    "classical_probe": {
-      "status": "ok",
-      "client_hello_bytes": 214,
-      "key_share_bytes": 32,
-      "server_hello_bytes": 127,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "x25519",
-      "selected_group_id": 29,
-      "is_pqc_hybrid": false,
-      "is_hrr": false,
-      "latency_ms": 639,
-      "error": null
-    },
-    "cert_audit": {
-      "inspected": true,
-      "reason": null,
-      "chain_depth": 3,
-      "chain_wire_bytes": 2741,
-      "leaf_der_bytes": 1016,
-      "leaf_subject": "CN=github.com",
-      "issuer": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV E36",
-      "key_algorithm": "ECDSA-P256",
-      "signature_algorithm": "1.2.840.10045.4.3.2",
-      "not_before": "2026-10-30T00:00:00+00:00",
-      "not_after": "2027-01-27T23:59:59+00:00",
-      "lifetime_days": 90.0,
-      "days_remaining": 32.0,
-      "sc081_200d": "PASS",
-      "sc081_100d": "PASS",
-      "sc081_47d": "FAIL",
-      "quantum_leaf_status": "quantum_vulnerable_shor"
-    },
-    "notes": [
-      "offered X25519MLKEM768 (1216B) but server negotiated x25519",
-      "silent classical fallback: endpoint stays reachable without PQC"
-    ]
-  },
-  {
-    "target": "api.github.com:443",
-    "host": "api.github.com",
-    "port": 443,
-    "checked_at": "2026-12-26T23:31:56.192225300+00:00",
-    "verdict": "SILENT_DOWNGRADE",
-    "hybrid_probe": {
-      "status": "ok",
-      "client_hello_bytes": 1440,
-      "key_share_bytes": 1216,
-      "server_hello_bytes": 127,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "x25519",
-      "selected_group_id": 29,
-      "is_pqc_hybrid": false,
-      "is_hrr": false,
-      "latency_ms": 433,
-      "error": null
-    },
-    "fragmented_probe": {
-      "status": "ok",
-      "client_hello_bytes": 1440,
-      "key_share_bytes": 1216,
-      "server_hello_bytes": 127,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "x25519",
-      "selected_group_id": 29,
-      "is_pqc_hybrid": false,
-      "is_hrr": false,
-      "latency_ms": 528,
-      "error": null
-    },
-    "classical_probe": {
-      "status": "ok",
-      "client_hello_bytes": 218,
-      "key_share_bytes": 32,
-      "server_hello_bytes": 127,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "x25519",
-      "selected_group_id": 29,
-      "is_pqc_hybrid": false,
-      "is_hrr": false,
-      "latency_ms": 439,
-      "error": null
-    },
-    "cert_audit": {
-      "inspected": true,
-      "reason": null,
-      "chain_depth": 4,
-      "chain_wire_bytes": 3425,
-      "leaf_der_bytes": 928,
-      "leaf_subject": "CN=*.github.com",
-      "issuer": "C=US, O=Let's Encrypt, CN=YE2",
-      "key_algorithm": "ECDSA-P256",
-      "signature_algorithm": "1.2.840.10045.4.3.3",
-      "not_before": "2026-12-26T00:16:16+00:00",
-      "not_after": "2027-03-26T00:16:15+00:00",
-      "lifetime_days": 90.0,
-      "days_remaining": 89.0,
-      "sc081_200d": "PASS",
-      "sc081_100d": "PASS",
-      "sc081_47d": "FAIL",
-      "quantum_leaf_status": "quantum_vulnerable_shor"
-    },
-    "notes": [
-      "offered X25519MLKEM768 (1216B) but server negotiated x25519",
-      "silent classical fallback: endpoint stays reachable without PQC"
-    ]
-  },
-  {
-    "target": "gitlab.com:443",
-    "host": "gitlab.com",
-    "port": 443,
-    "checked_at": "2026-12-26T23:31:55.768545500+00:00",
-    "verdict": "PQC_ACTIVE",
-    "hybrid_probe": {
-      "status": "ok",
-      "client_hello_bytes": 1436,
-      "key_share_bytes": 1216,
-      "server_hello_bytes": 1215,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "X25519MLKEM768",
-      "selected_group_id": 4588,
-      "is_pqc_hybrid": true,
-      "is_hrr": false,
-      "latency_ms": 266,
-      "error": null
-    },
-    "fragmented_probe": {
-      "status": "ok",
-      "client_hello_bytes": 1436,
-      "key_share_bytes": 1216,
-      "server_hello_bytes": 1215,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "X25519MLKEM768",
-      "selected_group_id": 4588,
-      "is_pqc_hybrid": true,
-      "is_hrr": false,
-      "latency_ms": 229,
-      "error": null
-    },
-    "classical_probe": {
-      "status": "ok",
-      "client_hello_bytes": 214,
-      "key_share_bytes": 32,
-      "server_hello_bytes": 127,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "x25519",
-      "selected_group_id": 29,
-      "is_pqc_hybrid": false,
-      "is_hrr": false,
-      "latency_ms": 201,
-      "error": null
-    },
-    "cert_audit": {
-      "inspected": true,
-      "reason": null,
-      "chain_depth": 3,
-      "chain_wire_bytes": 5069,
-      "leaf_der_bytes": 1748,
-      "leaf_subject": "CN=gitlab.com",
-      "issuer": "C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36",
-      "key_algorithm": "RSA-2048",
-      "signature_algorithm": "1.2.840.113549.1.1.11",
-      "not_before": "2026-10-26T00:00:00+00:00",
-      "not_after": "2027-05-12T23:59:59+00:00",
-      "lifetime_days": 199.0,
-      "days_remaining": 137.0,
-      "sc081_200d": "PASS",
-      "sc081_100d": "FAIL",
-      "sc081_47d": "FAIL",
-      "quantum_leaf_status": "quantum_vulnerable_shor"
-    },
-    "notes": []
-  },
-  {
-    "target": "bitbucket.org:443",
-    "host": "bitbucket.org",
-    "port": 443,
-    "checked_at": "2026-12-26T23:31:56.090004+00:00",
-    "verdict": "PQC_ACTIVE",
-    "hybrid_probe": {
-      "status": "ok",
-      "client_hello_bytes": 1439,
-      "key_share_bytes": 1216,
-      "server_hello_bytes": 1215,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "X25519MLKEM768",
-      "selected_group_id": 4588,
-      "is_pqc_hybrid": true,
-      "is_hrr": false,
-      "latency_ms": 428,
-      "error": null
-    },
-    "fragmented_probe": {
-      "status": "ok",
-      "client_hello_bytes": 1439,
-      "key_share_bytes": 1216,
-      "server_hello_bytes": 1215,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "X25519MLKEM768",
-      "selected_group_id": 4588,
-      "is_pqc_hybrid": true,
-      "is_hrr": false,
-      "latency_ms": 431,
-      "error": null
-    },
-    "classical_probe": {
-      "status": "ok",
-      "client_hello_bytes": 217,
-      "key_share_bytes": 32,
-      "server_hello_bytes": 127,
-      "tls_version": "TLS 1.3",
-      "cipher_suite": "TLS_AES_128_GCM_SHA256",
-      "selected_group": "x25519",
-      "selected_group_id": 29,
-      "is_pqc_hybrid": false,
-      "is_hrr": false,
-      "latency_ms": 397,
-      "error": null
-    },
-    "cert_audit": {
-      "inspected": true,
-      "reason": null,
-      "chain_depth": 3,
       "chain_wire_bytes": 2959,
       "leaf_der_bytes": 1164,
       "leaf_subject": "CN=*.bitbucket.org",
@@ -2900,7 +2900,7 @@
       "not_before": "2026-12-09T22:35:08+00:00",
       "not_after": "2027-06-25T23:35:08+00:00",
       "lifetime_days": 198.0,
-      "days_remaining": 181.0,
+      "days_remaining": 180.1,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -2912,7 +2912,7 @@
     "target": "hub.docker.com:443",
     "host": "hub.docker.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:55.800304500+00:00",
+    "checked_at": "2026-12-27T20:07:23.940186+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -2925,7 +2925,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 234,
+      "latency_ms": 515,
       "error": null
     },
     "fragmented_probe": {
@@ -2939,7 +2939,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 235,
+      "latency_ms": 687,
       "error": null
     },
     "classical_probe": {
@@ -2953,7 +2953,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 234,
+      "latency_ms": 859,
       "error": null
     },
     "cert_audit": {
@@ -2969,7 +2969,7 @@
       "not_before": "2026-12-09T13:49:48+00:00",
       "not_after": "2027-03-09T13:49:47+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 72.6,
+      "days_remaining": 71.7,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -2981,7 +2981,7 @@
     "target": "registry.npmjs.org:443",
     "host": "registry.npmjs.org",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:56.262519400+00:00",
+    "checked_at": "2026-12-27T20:07:24.149063700+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -2994,7 +2994,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 403,
+      "latency_ms": 494,
       "error": null
     },
     "fragmented_probe": {
@@ -3008,7 +3008,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 406,
+      "latency_ms": 484,
       "error": null
     },
     "classical_probe": {
@@ -3022,7 +3022,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 399,
+      "latency_ms": 478,
       "error": null
     },
     "cert_audit": {
@@ -3038,7 +3038,7 @@
       "not_before": "2026-12-20T14:18:11+00:00",
       "not_after": "2027-02-18T13:17:59+00:00",
       "lifetime_days": 60.0,
-      "days_remaining": 53.6,
+      "days_remaining": 52.7,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -3050,7 +3050,7 @@
     "target": "pypi.org:443",
     "host": "pypi.org",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:56.188470100+00:00",
+    "checked_at": "2026-12-27T20:07:24.109516600+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -3063,7 +3063,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 376,
+      "latency_ms": 429,
       "error": null
     },
     "fragmented_probe": {
@@ -3077,7 +3077,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 383,
+      "latency_ms": 433,
       "error": null
     },
     "classical_probe": {
@@ -3091,7 +3091,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 371,
+      "latency_ms": 390,
       "error": null
     },
     "cert_audit": {
@@ -3107,7 +3107,7 @@
       "not_before": "2026-12-15T04:38:57+00:00",
       "not_after": "2027-07-02T03:38:57+00:00",
       "lifetime_days": 199.0,
-      "days_remaining": 187.2,
+      "days_remaining": 186.3,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -3119,7 +3119,7 @@
     "target": "crates.io:443",
     "host": "crates.io",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:56.447106200+00:00",
+    "checked_at": "2026-12-27T20:07:20.334656+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -3132,7 +3132,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 396,
+      "latency_ms": 334,
       "error": null
     },
     "fragmented_probe": {
@@ -3146,7 +3146,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 427,
+      "latency_ms": 358,
       "error": null
     },
     "classical_probe": {
@@ -3160,7 +3160,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 393,
+      "latency_ms": 336,
       "error": null
     },
     "cert_audit": {
@@ -3176,7 +3176,7 @@
       "not_before": "2026-01-15T15:26:59+00:00",
       "not_after": "2027-02-16T15:26:58+00:00",
       "lifetime_days": 397.0,
-      "days_remaining": 51.7,
+      "days_remaining": 50.8,
       "sc081_200d": "FAIL",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -3188,7 +3188,7 @@
     "target": "proxy.golang.org:443",
     "host": "proxy.golang.org",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:56.158729+00:00",
+    "checked_at": "2026-12-27T20:07:23.405798300+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -3201,7 +3201,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 246,
+      "latency_ms": 495,
       "error": null
     },
     "fragmented_probe": {
@@ -3215,7 +3215,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 250,
+      "latency_ms": 531,
       "error": null
     },
     "classical_probe": {
@@ -3229,7 +3229,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 246,
+      "latency_ms": 489,
       "error": null
     },
     "cert_audit": {
@@ -3245,7 +3245,7 @@
       "not_before": "2026-11-30T08:34:46+00:00",
       "not_after": "2027-02-22T08:34:45+00:00",
       "lifetime_days": 84.0,
-      "days_remaining": 57.4,
+      "days_remaining": 56.5,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -3257,7 +3257,7 @@
     "target": "ghcr.io:443",
     "host": "ghcr.io",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:57.008386900+00:00",
+    "checked_at": "2026-12-27T20:07:23.327004300+00:00",
     "verdict": "SILENT_DOWNGRADE",
     "hybrid_probe": {
       "status": "ok",
@@ -3270,7 +3270,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 444,
+      "latency_ms": 396,
       "error": null
     },
     "fragmented_probe": {
@@ -3284,7 +3284,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 493,
+      "latency_ms": 399,
       "error": null
     },
     "classical_probe": {
@@ -3298,7 +3298,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 428,
+      "latency_ms": 439,
       "error": null
     },
     "cert_audit": {
@@ -3314,7 +3314,7 @@
       "not_before": "2026-12-06T00:00:00+00:00",
       "not_after": "2027-03-05T23:59:59+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 69.0,
+      "days_remaining": 68.2,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -3329,7 +3329,7 @@
     "target": "gcr.io:443",
     "host": "gcr.io",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:57.310752600+00:00",
+    "checked_at": "2026-12-27T20:07:23.395400800+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -3342,7 +3342,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 484,
+      "latency_ms": 492,
       "error": null
     },
     "fragmented_probe": {
@@ -3356,7 +3356,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1094,
+      "latency_ms": 529,
       "error": null
     },
     "classical_probe": {
@@ -3370,7 +3370,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 504,
+      "latency_ms": 487,
       "error": null
     },
     "cert_audit": {
@@ -3386,7 +3386,7 @@
       "not_before": "2026-11-30T08:35:59+00:00",
       "not_after": "2027-02-22T08:35:58+00:00",
       "lifetime_days": 84.0,
-      "days_remaining": 57.4,
+      "days_remaining": 56.5,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -3398,7 +3398,7 @@
     "target": "quay.io:443",
     "host": "quay.io",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:58.827885400+00:00",
+    "checked_at": "2026-12-27T20:07:23.963770400+00:00",
     "verdict": "SILENT_DOWNGRADE",
     "hybrid_probe": {
       "status": "ok",
@@ -3411,7 +3411,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 623,
+      "latency_ms": 543,
       "error": null
     },
     "fragmented_probe": {
@@ -3425,7 +3425,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 648,
+      "latency_ms": 496,
       "error": null
     },
     "classical_probe": {
@@ -3439,7 +3439,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 594,
+      "latency_ms": 544,
       "error": null
     },
     "cert_audit": {
@@ -3455,7 +3455,7 @@
       "not_before": "2026-10-21T00:00:00+00:00",
       "not_after": "2027-05-06T23:59:59+00:00",
       "lifetime_days": 198.0,
-      "days_remaining": 131.0,
+      "days_remaining": 130.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -3470,7 +3470,7 @@
     "target": "supabase.com:443",
     "host": "supabase.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:57.523668500+00:00",
+    "checked_at": "2026-12-27T20:07:20.623064400+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -3483,7 +3483,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 750,
+      "latency_ms": 447,
       "error": null
     },
     "fragmented_probe": {
@@ -3497,7 +3497,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 786,
+      "latency_ms": 472,
       "error": null
     },
     "classical_probe": {
@@ -3511,7 +3511,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 762,
+      "latency_ms": 449,
       "error": null
     },
     "cert_audit": {
@@ -3527,7 +3527,7 @@
       "not_before": "2026-11-12T05:18:28+00:00",
       "not_after": "2027-02-10T05:18:27+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 45.2,
+      "days_remaining": 44.4,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -3539,7 +3539,7 @@
     "target": "neon.tech:443",
     "host": "neon.tech",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:57.822812200+00:00",
+    "checked_at": "2026-12-27T20:07:20.836974700+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -3552,7 +3552,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 501,
+      "latency_ms": 542,
       "error": null
     },
     "fragmented_probe": {
@@ -3566,7 +3566,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 791,
+      "latency_ms": 576,
       "error": null
     },
     "classical_probe": {
@@ -3580,7 +3580,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 787,
+      "latency_ms": 543,
       "error": null
     },
     "cert_audit": {
@@ -3596,7 +3596,7 @@
       "not_before": "2026-11-30T07:36:26+00:00",
       "not_after": "2027-02-28T08:36:19+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 63.4,
+      "days_remaining": 62.5,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -3608,7 +3608,7 @@
     "target": "upstash.com:443",
     "host": "upstash.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:57.822550300+00:00",
+    "checked_at": "2026-12-27T20:07:21.133655400+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -3621,7 +3621,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 708,
+      "latency_ms": 502,
       "error": null
     },
     "fragmented_probe": {
@@ -3635,7 +3635,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 702,
+      "latency_ms": 526,
       "error": null
     },
     "classical_probe": {
@@ -3649,7 +3649,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 808,
+      "latency_ms": 505,
       "error": null
     },
     "cert_audit": {
@@ -3665,7 +3665,7 @@
       "not_before": "2026-11-25T17:09:04+00:00",
       "not_after": "2027-02-23T17:09:03+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 58.7,
+      "days_remaining": 57.9,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -3677,7 +3677,7 @@
     "target": "planetscale.com:443",
     "host": "planetscale.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:57.830763100+00:00",
+    "checked_at": "2026-12-27T20:07:21.040583900+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -3690,7 +3690,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 888,
+      "latency_ms": 383,
       "error": null
     },
     "fragmented_probe": {
@@ -3704,7 +3704,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 875,
+      "latency_ms": 387,
       "error": null
     },
     "classical_probe": {
@@ -3718,7 +3718,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 878,
+      "latency_ms": 375,
       "error": null
     },
     "cert_audit": {
@@ -3734,7 +3734,7 @@
       "not_before": "2026-11-18T10:22:52+00:00",
       "not_after": "2027-02-16T08:35:25+00:00",
       "lifetime_days": 89.9,
-      "days_remaining": 51.4,
+      "days_remaining": 50.5,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -3746,7 +3746,7 @@
     "target": "sentry.io:443",
     "host": "sentry.io",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:57.658000900+00:00",
+    "checked_at": "2026-12-27T20:07:20.968567600+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -3759,7 +3759,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 620,
+      "latency_ms": 325,
       "error": null
     },
     "fragmented_probe": {
@@ -3773,7 +3773,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 664,
+      "latency_ms": 325,
       "error": null
     },
     "classical_probe": {
@@ -3787,7 +3787,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 641,
+      "latency_ms": 325,
       "error": null
     },
     "cert_audit": {
@@ -3803,7 +3803,7 @@
       "not_before": "2026-08-06T00:00:00+00:00",
       "not_after": "2027-02-20T23:59:59+00:00",
       "lifetime_days": 199.0,
-      "days_remaining": 56.0,
+      "days_remaining": 55.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -3815,7 +3815,7 @@
     "target": "datadoghq.com:443",
     "host": "datadoghq.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:57.823337700+00:00",
+    "checked_at": "2026-12-27T20:07:20.785263800+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -3828,7 +3828,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 975,
+      "latency_ms": 325,
       "error": null
     },
     "fragmented_probe": {
@@ -3842,7 +3842,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1044,
+      "latency_ms": 346,
       "error": null
     },
     "classical_probe": {
@@ -3856,7 +3856,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 962,
+      "latency_ms": 325,
       "error": null
     },
     "cert_audit": {
@@ -3872,7 +3872,7 @@
       "not_before": "2026-09-08T00:00:00+00:00",
       "not_after": "2027-03-25T23:59:59+00:00",
       "lifetime_days": 199.0,
-      "days_remaining": 89.0,
+      "days_remaining": 88.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -3884,7 +3884,7 @@
     "target": "grafana.com:443",
     "host": "grafana.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:57.713201200+00:00",
+    "checked_at": "2026-12-27T20:07:20.964841500+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -3897,7 +3897,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 709,
+      "latency_ms": 324,
       "error": null
     },
     "fragmented_probe": {
@@ -3911,7 +3911,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 764,
+      "latency_ms": 324,
       "error": null
     },
     "classical_probe": {
@@ -3925,7 +3925,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 709,
+      "latency_ms": 324,
       "error": null
     },
     "cert_audit": {
@@ -3941,7 +3941,7 @@
       "not_before": "2026-10-07T00:00:00+00:00",
       "not_after": "2027-04-02T23:59:59+00:00",
       "lifetime_days": 178.0,
-      "days_remaining": 97.0,
+      "days_remaining": 96.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -3953,7 +3953,7 @@
     "target": "honeycomb.io:443",
     "host": "honeycomb.io",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:58.930440900+00:00",
+    "checked_at": "2026-12-27T20:07:21.348876500+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -3966,7 +3966,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1257,
+      "latency_ms": 516,
       "error": null
     },
     "fragmented_probe": {
@@ -3980,7 +3980,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1261,
+      "latency_ms": 535,
       "error": null
     },
     "classical_probe": {
@@ -3994,7 +3994,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1309,
+      "latency_ms": 527,
       "error": null
     },
     "cert_audit": {
@@ -4010,7 +4010,7 @@
       "not_before": "2026-10-29T00:00:00+00:00",
       "not_after": "2027-05-14T23:59:59+00:00",
       "lifetime_days": 198.0,
-      "days_remaining": 139.0,
+      "days_remaining": 138.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -4022,7 +4022,7 @@
     "target": "linear.app:443",
     "host": "linear.app",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:57.823309200+00:00",
+    "checked_at": "2026-12-27T20:07:20.937737300+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -4035,7 +4035,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 720,
+      "latency_ms": 168,
       "error": null
     },
     "fragmented_probe": {
@@ -4049,7 +4049,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 916,
+      "latency_ms": 401,
       "error": null
     },
     "classical_probe": {
@@ -4063,7 +4063,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 822,
+      "latency_ms": 177,
       "error": null
     },
     "cert_audit": {
@@ -4079,7 +4079,7 @@
       "not_before": "2026-12-25T03:32:07+00:00",
       "not_after": "2027-02-23T02:30:25+00:00",
       "lifetime_days": 60.0,
-      "days_remaining": 58.1,
+      "days_remaining": 57.3,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -4091,7 +4091,7 @@
     "target": "resend.com:443",
     "host": "resend.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:58.391405+00:00",
+    "checked_at": "2026-12-27T20:07:22.025391300+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -4104,7 +4104,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1166,
+      "latency_ms": 267,
       "error": null
     },
     "fragmented_probe": {
@@ -4118,7 +4118,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1220,
+      "latency_ms": 264,
       "error": null
     },
     "classical_probe": {
@@ -4132,7 +4132,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1122,
+      "latency_ms": 1314,
       "error": null
     },
     "cert_audit": {
@@ -4148,7 +4148,7 @@
       "not_before": "2026-10-31T16:55:20+00:00",
       "not_after": "2027-01-29T16:55:19+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 33.7,
+      "days_remaining": 32.9,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -4160,7 +4160,7 @@
     "target": "posthog.com:443",
     "host": "posthog.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:58.827999600+00:00",
+    "checked_at": "2026-12-27T20:07:21.106267500+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -4173,7 +4173,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1225,
+      "latency_ms": 335,
       "error": null
     },
     "fragmented_probe": {
@@ -4187,7 +4187,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1230,
+      "latency_ms": 350,
       "error": null
     },
     "classical_probe": {
@@ -4201,7 +4201,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1225,
+      "latency_ms": 336,
       "error": null
     },
     "cert_audit": {
@@ -4217,7 +4217,7 @@
       "not_before": "2026-11-15T03:25:58+00:00",
       "not_after": "2027-02-13T03:25:57+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 48.2,
+      "days_remaining": 47.3,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -4229,7 +4229,7 @@
     "target": "launchdarkly.com:443",
     "host": "launchdarkly.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:58.844785700+00:00",
+    "checked_at": "2026-12-27T20:07:21.285420900+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -4242,7 +4242,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1375,
+      "latency_ms": 394,
       "error": null
     },
     "fragmented_probe": {
@@ -4256,7 +4256,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1375,
+      "latency_ms": 430,
       "error": null
     },
     "classical_probe": {
@@ -4270,7 +4270,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1375,
+      "latency_ms": 391,
       "error": null
     },
     "cert_audit": {
@@ -4286,7 +4286,7 @@
       "not_before": "2026-12-14T16:14:06+00:00",
       "not_after": "2027-03-14T16:14:05+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 77.7,
+      "days_remaining": 76.8,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -4298,7 +4298,7 @@
     "target": "clerk.com:443",
     "host": "clerk.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:59.657052100+00:00",
+    "checked_at": "2026-12-27T20:07:21.466934700+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -4311,7 +4311,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1333,
+      "latency_ms": 567,
       "error": null
     },
     "fragmented_probe": {
@@ -4325,7 +4325,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1460,
+      "latency_ms": 583,
       "error": null
     },
     "classical_probe": {
@@ -4339,7 +4339,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1391,
+      "latency_ms": 572,
       "error": null
     },
     "cert_audit": {
@@ -4355,7 +4355,7 @@
       "not_before": "2026-11-11T08:45:35+00:00",
       "not_after": "2027-02-09T08:45:34+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 44.4,
+      "days_remaining": 43.5,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -4367,7 +4367,7 @@
     "target": "auth0.com:443",
     "host": "auth0.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:59.355430800+00:00",
+    "checked_at": "2026-12-27T20:07:21.293946400+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -4380,7 +4380,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1130,
+      "latency_ms": 334,
       "error": null
     },
     "fragmented_probe": {
@@ -4394,7 +4394,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1101,
+      "latency_ms": 407,
       "error": null
     },
     "classical_probe": {
@@ -4408,7 +4408,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 857,
+      "latency_ms": 373,
       "error": null
     },
     "cert_audit": {
@@ -4424,7 +4424,7 @@
       "not_before": "2026-11-13T21:11:10+00:00",
       "not_after": "2027-02-11T21:11:09+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 46.9,
+      "days_remaining": 46.0,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -4436,7 +4436,7 @@
     "target": "okta.com:443",
     "host": "okta.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:00.236474800+00:00",
+    "checked_at": "2026-12-27T20:07:20.898212600+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -4449,7 +4449,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1517,
+      "latency_ms": 175,
       "error": null
     },
     "fragmented_probe": {
@@ -4463,7 +4463,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1517,
+      "latency_ms": 233,
       "error": null
     },
     "classical_probe": {
@@ -4477,7 +4477,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1517,
+      "latency_ms": 175,
       "error": null
     },
     "cert_audit": {
@@ -4493,7 +4493,7 @@
       "not_before": "2026-10-04T00:00:00+00:00",
       "not_after": "2027-04-19T23:59:59+00:00",
       "lifetime_days": 198.0,
-      "days_remaining": 114.0,
+      "days_remaining": 113.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -4505,7 +4505,7 @@
     "target": "tailscale.com:443",
     "host": "tailscale.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:59.973609200+00:00",
+    "checked_at": "2026-12-27T20:07:21.348897+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -4518,7 +4518,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1316,
+      "latency_ms": 397,
       "error": null
     },
     "fragmented_probe": {
@@ -4532,7 +4532,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1328,
+      "latency_ms": 400,
       "error": null
     },
     "classical_probe": {
@@ -4546,7 +4546,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1322,
+      "latency_ms": 400,
       "error": null
     },
     "cert_audit": {
@@ -4562,7 +4562,7 @@
       "not_before": "2026-12-08T14:36:40+00:00",
       "not_after": "2027-03-08T14:36:39+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 71.6,
+      "days_remaining": 70.8,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -4574,7 +4574,7 @@
     "target": "stripe.com:443",
     "host": "stripe.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:00.306193100+00:00",
+    "checked_at": "2026-12-27T20:07:23.077032500+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -4587,7 +4587,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1601,
+      "latency_ms": 708,
       "error": null
     },
     "fragmented_probe": {
@@ -4601,7 +4601,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1648,
+      "latency_ms": 1719,
       "error": null
     },
     "classical_probe": {
@@ -4615,7 +4615,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1546,
+      "latency_ms": 728,
       "error": null
     },
     "cert_audit": {
@@ -4631,7 +4631,7 @@
       "not_before": "2026-10-23T00:00:00+00:00",
       "not_after": "2027-05-09T23:59:59+00:00",
       "lifetime_days": 199.0,
-      "days_remaining": 134.0,
+      "days_remaining": 133.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -4643,7 +4643,7 @@
     "target": "api.stripe.com:443",
     "host": "api.stripe.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:00.048911900+00:00",
+    "checked_at": "2026-12-27T20:07:21.562165800+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -4656,7 +4656,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1242,
+      "latency_ms": 372,
       "error": null
     },
     "fragmented_probe": {
@@ -4670,7 +4670,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1314,
+      "latency_ms": 441,
       "error": null
     },
     "classical_probe": {
@@ -4684,7 +4684,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1242,
+      "latency_ms": 426,
       "error": null
     },
     "cert_audit": {
@@ -4700,7 +4700,7 @@
       "not_before": "2026-11-02T00:00:00+00:00",
       "not_after": "2027-05-19T23:59:59+00:00",
       "lifetime_days": 199.0,
-      "days_remaining": 144.0,
+      "days_remaining": 143.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -4712,7 +4712,7 @@
     "target": "paddle.com:443",
     "host": "paddle.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:00.275886200+00:00",
+    "checked_at": "2026-12-27T20:07:21.591507900+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -4725,7 +4725,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1836,
+      "latency_ms": 357,
       "error": null
     },
     "fragmented_probe": {
@@ -4739,7 +4739,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1833,
+      "latency_ms": 473,
       "error": null
     },
     "classical_probe": {
@@ -4753,7 +4753,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1493,
+      "latency_ms": 450,
       "error": null
     },
     "cert_audit": {
@@ -4769,7 +4769,7 @@
       "not_before": "2026-12-10T16:53:55+00:00",
       "not_after": "2027-03-10T16:53:54+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 73.7,
+      "days_remaining": 72.9,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -4781,7 +4781,7 @@
     "target": "polar.sh:443",
     "host": "polar.sh",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:00.712577400+00:00",
+    "checked_at": "2026-12-27T20:07:21.632998300+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -4794,7 +4794,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1526,
+      "latency_ms": 424,
       "error": null
     },
     "fragmented_probe": {
@@ -4808,7 +4808,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 2454,
+      "latency_ms": 437,
       "error": null
     },
     "classical_probe": {
@@ -4822,7 +4822,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1517,
+      "latency_ms": 438,
       "error": null
     },
     "cert_audit": {
@@ -4838,7 +4838,7 @@
       "not_before": "2026-11-11T18:09:46+00:00",
       "not_after": "2027-02-09T19:08:10+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 44.8,
+      "days_remaining": 44.0,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -4850,7 +4850,7 @@
     "target": "www.paypal.com:443",
     "host": "www.paypal.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:31:59.931509400+00:00",
+    "checked_at": "2026-12-27T20:07:21.632991500+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -4863,7 +4863,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1128,
+      "latency_ms": 354,
       "error": null
     },
     "fragmented_probe": {
@@ -4877,7 +4877,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1188,
+      "latency_ms": 411,
       "error": null
     },
     "classical_probe": {
@@ -4891,7 +4891,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1125,
+      "latency_ms": 395,
       "error": null
     },
     "cert_audit": {
@@ -4907,7 +4907,7 @@
       "not_before": "2026-08-28T00:00:00+00:00",
       "not_after": "2027-03-14T23:59:59+00:00",
       "lifetime_days": 199.0,
-      "days_remaining": 78.0,
+      "days_remaining": 77.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -4919,7 +4919,7 @@
     "target": "wise.com:443",
     "host": "wise.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:00.072472600+00:00",
+    "checked_at": "2026-12-27T20:07:21.278274100+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -4932,7 +4932,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1955,
+      "latency_ms": 153,
       "error": null
     },
     "fragmented_probe": {
@@ -4946,7 +4946,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1445,
+      "latency_ms": 167,
       "error": null
     },
     "classical_probe": {
@@ -4960,7 +4960,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1438,
+      "latency_ms": 140,
       "error": null
     },
     "cert_audit": {
@@ -4976,7 +4976,7 @@
       "not_before": "2026-10-28T00:00:00+00:00",
       "not_after": "2027-05-14T23:59:59+00:00",
       "lifetime_days": 199.0,
-      "days_remaining": 139.0,
+      "days_remaining": 138.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -4988,7 +4988,7 @@
     "target": "revolut.com:443",
     "host": "revolut.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:00.347798900+00:00",
+    "checked_at": "2026-12-27T20:07:21.632936+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -5001,7 +5001,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1530,
+      "latency_ms": 339,
       "error": null
     },
     "fragmented_probe": {
@@ -5015,7 +5015,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1825,
+      "latency_ms": 359,
       "error": null
     },
     "classical_probe": {
@@ -5029,7 +5029,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1524,
+      "latency_ms": 346,
       "error": null
     },
     "cert_audit": {
@@ -5045,7 +5045,7 @@
       "not_before": "2026-11-12T16:43:16+00:00",
       "not_after": "2027-02-10T17:41:19+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 45.8,
+      "days_remaining": 44.9,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -5057,7 +5057,7 @@
     "target": "mercury.com:443",
     "host": "mercury.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:00.352704800+00:00",
+    "checked_at": "2026-12-27T20:07:21.767656200+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -5070,7 +5070,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1267,
+      "latency_ms": 492,
       "error": null
     },
     "fragmented_probe": {
@@ -5084,7 +5084,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1267,
+      "latency_ms": 490,
       "error": null
     },
     "classical_probe": {
@@ -5098,7 +5098,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1267,
+      "latency_ms": 444,
       "error": null
     },
     "cert_audit": {
@@ -5114,7 +5114,7 @@
       "not_before": "2026-11-17T05:27:32+00:00",
       "not_after": "2027-02-15T05:27:31+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 50.2,
+      "days_remaining": 49.4,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -5126,7 +5126,7 @@
     "target": "brex.com:443",
     "host": "brex.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:00.536346100+00:00",
+    "checked_at": "2026-12-27T20:07:21.788189900+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -5139,7 +5139,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1244,
+      "latency_ms": 408,
       "error": null
     },
     "fragmented_probe": {
@@ -5153,7 +5153,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1243,
+      "latency_ms": 423,
       "error": null
     },
     "classical_probe": {
@@ -5167,7 +5167,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1047,
+      "latency_ms": 376,
       "error": null
     },
     "cert_audit": {
@@ -5183,7 +5183,7 @@
       "not_before": "2026-10-31T12:54:52+00:00",
       "not_after": "2027-01-29T12:54:51+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 33.6,
+      "days_remaining": 32.7,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -5195,7 +5195,7 @@
     "target": "ramp.com:443",
     "host": "ramp.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:00.434446900+00:00",
+    "checked_at": "2026-12-27T20:07:21.918452700+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -5208,7 +5208,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1170,
+      "latency_ms": 531,
       "error": null
     },
     "fragmented_probe": {
@@ -5222,7 +5222,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1148,
+      "latency_ms": 547,
       "error": null
     },
     "classical_probe": {
@@ -5236,21 +5236,21 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1145,
+      "latency_ms": 546,
       "error": null
     },
     "cert_audit": {
       "inspected": true,
       "reason": null,
       "chain_depth": 3,
-      "chain_wire_bytes": 2583,
-      "leaf_der_bytes": 978,
+      "chain_wire_bytes": 2577,
+      "leaf_der_bytes": 972,
       "leaf_subject": "CN=ramp.com",
       "issuer": "C=US, O=Google Trust Services, CN=WE6",
       "key_algorithm": "ECDSA-P256",
       "signature_algorithm": "1.2.840.10045.4.3.3",
-      "not_before": "2026-12-26T22:26:47+00:00",
-      "not_after": "2027-02-24T21:23:34+00:00",
+      "not_before": "2026-12-27T17:54:24+00:00",
+      "not_after": "2027-02-25T16:49:54+00:00",
       "lifetime_days": 60.0,
       "days_remaining": 59.9,
       "sc081_200d": "PASS",
@@ -5264,7 +5264,7 @@
     "target": "plaid.com:443",
     "host": "plaid.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:00.591923400+00:00",
+    "checked_at": "2026-12-27T20:07:21.980966400+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -5277,7 +5277,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1161,
+      "latency_ms": 406,
       "error": null
     },
     "fragmented_probe": {
@@ -5291,7 +5291,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1161,
+      "latency_ms": 438,
       "error": null
     },
     "classical_probe": {
@@ -5305,7 +5305,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1135,
+      "latency_ms": 401,
       "error": null
     },
     "cert_audit": {
@@ -5321,7 +5321,7 @@
       "not_before": "2026-08-30T00:00:00+00:00",
       "not_after": "2027-03-15T23:59:59+00:00",
       "lifetime_days": 198.0,
-      "days_remaining": 79.0,
+      "days_remaining": 78.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -5333,7 +5333,7 @@
     "target": "adyen.com:443",
     "host": "adyen.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:00.660848700+00:00",
+    "checked_at": "2026-12-27T20:07:22.098247900+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -5346,7 +5346,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 750,
+      "latency_ms": 567,
       "error": null
     },
     "fragmented_probe": {
@@ -5360,7 +5360,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 898,
+      "latency_ms": 609,
       "error": null
     },
     "classical_probe": {
@@ -5374,7 +5374,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 771,
+      "latency_ms": 559,
       "error": null
     },
     "cert_audit": {
@@ -5390,7 +5390,7 @@
       "not_before": "2026-12-08T07:24:46+00:00",
       "not_after": "2027-03-08T07:24:45+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 71.3,
+      "days_remaining": 70.5,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -5402,7 +5402,7 @@
     "target": "www.chase.com:443",
     "host": "www.chase.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:00.467470900+00:00",
+    "checked_at": "2026-12-27T20:07:21.578084700+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -5415,7 +5415,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 697,
+      "latency_ms": 220,
       "error": null
     },
     "fragmented_probe": {
@@ -5429,7 +5429,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 725,
+      "latency_ms": 223,
       "error": null
     },
     "classical_probe": {
@@ -5443,7 +5443,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 719,
+      "latency_ms": 220,
       "error": null
     },
     "cert_audit": {
@@ -5459,7 +5459,7 @@
       "not_before": "2026-10-28T00:00:00+00:00",
       "not_after": "2027-05-14T23:59:59+00:00",
       "lifetime_days": 199.0,
-      "days_remaining": 139.0,
+      "days_remaining": 138.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -5471,7 +5471,7 @@
     "target": "coinbase.com:443",
     "host": "coinbase.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:08.944521700+00:00",
+    "checked_at": "2026-12-27T20:07:31.361916700+00:00",
     "verdict": "TIMEOUT",
     "hybrid_probe": {
       "status": "timeout",
@@ -5540,7 +5540,7 @@
     "target": "www.binance.com:443",
     "host": "www.binance.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:01.411213100+00:00",
+    "checked_at": "2026-12-27T20:07:21.767659400+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -5553,7 +5553,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 968,
+      "latency_ms": 342,
       "error": null
     },
     "fragmented_probe": {
@@ -5567,7 +5567,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 967,
+      "latency_ms": 339,
       "error": null
     },
     "classical_probe": {
@@ -5581,7 +5581,7 @@
       "selected_group_id": 23,
       "is_pqc_hybrid": false,
       "is_hrr": true,
-      "latency_ms": 889,
+      "latency_ms": 339,
       "error": null
     },
     "cert_audit": {
@@ -5597,7 +5597,7 @@
       "not_before": "2026-11-20T00:00:00+00:00",
       "not_after": "2027-06-06T23:59:59+00:00",
       "lifetime_days": 199.0,
-      "days_remaining": 162.0,
+      "days_remaining": 161.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -5609,7 +5609,7 @@
     "target": "www.kraken.com:443",
     "host": "www.kraken.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:01.272080+00:00",
+    "checked_at": "2026-12-27T20:07:22.129240200+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -5622,7 +5622,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 616,
+      "latency_ms": 418,
       "error": null
     },
     "fragmented_probe": {
@@ -5636,7 +5636,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 640,
+      "latency_ms": 396,
       "error": null
     },
     "classical_probe": {
@@ -5650,7 +5650,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 613,
+      "latency_ms": 395,
       "error": null
     },
     "cert_audit": {
@@ -5666,7 +5666,7 @@
       "not_before": "2026-12-24T03:17:56+00:00",
       "not_after": "2027-02-22T02:17:53+00:00",
       "lifetime_days": 60.0,
-      "days_remaining": 57.1,
+      "days_remaining": 56.3,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -5678,7 +5678,7 @@
     "target": "robinhood.com:443",
     "host": "robinhood.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:01.485680100+00:00",
+    "checked_at": "2026-12-27T20:07:22.909720600+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -5691,7 +5691,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 857,
+      "latency_ms": 307,
       "error": null
     },
     "fragmented_probe": {
@@ -5705,7 +5705,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 895,
+      "latency_ms": 1316,
       "error": null
     },
     "classical_probe": {
@@ -5719,7 +5719,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 899,
+      "latency_ms": 1295,
       "error": null
     },
     "cert_audit": {
@@ -5735,7 +5735,7 @@
       "not_before": "2026-11-09T12:31:11+00:00",
       "not_after": "2027-05-26T13:31:11+00:00",
       "lifetime_days": 198.0,
-      "days_remaining": 150.6,
+      "days_remaining": 149.7,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -5747,7 +5747,7 @@
     "target": "www.okx.com:443",
     "host": "www.okx.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:10.089157200+00:00",
+    "checked_at": "2026-12-27T20:07:31.588216400+00:00",
     "verdict": "TIMEOUT",
     "hybrid_probe": {
       "status": "timeout",
@@ -5816,7 +5816,7 @@
     "target": "etherscan.io:443",
     "host": "etherscan.io",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:01.924024300+00:00",
+    "checked_at": "2026-12-27T20:07:22.353259800+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -5829,7 +5829,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 876,
+      "latency_ms": 341,
       "error": null
     },
     "fragmented_probe": {
@@ -5843,7 +5843,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 891,
+      "latency_ms": 526,
       "error": null
     },
     "classical_probe": {
@@ -5857,7 +5857,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 894,
+      "latency_ms": 339,
       "error": null
     },
     "cert_audit": {
@@ -5885,7 +5885,7 @@
     "target": "letsencrypt.org:443",
     "host": "letsencrypt.org",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:02.743409300+00:00",
+    "checked_at": "2026-12-27T20:07:22.990945400+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -5898,7 +5898,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1338,
+      "latency_ms": 690,
       "error": null
     },
     "fragmented_probe": {
@@ -5912,7 +5912,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1339,
+      "latency_ms": 737,
       "error": null
     },
     "classical_probe": {
@@ -5926,7 +5926,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1240,
+      "latency_ms": 737,
       "error": null
     },
     "cert_audit": {
@@ -5942,7 +5942,7 @@
       "not_before": "2026-12-07T18:53:16+00:00",
       "not_after": "2027-03-07T18:53:15+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 70.8,
+      "days_remaining": 69.9,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -5954,7 +5954,7 @@
     "target": "www.digicert.com:443",
     "host": "www.digicert.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:02.005360600+00:00",
+    "checked_at": "2026-12-27T20:07:22.258561900+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -5967,7 +5967,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 800,
+      "latency_ms": 370,
       "error": null
     },
     "fragmented_probe": {
@@ -5981,7 +5981,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 839,
+      "latency_ms": 379,
       "error": null
     },
     "classical_probe": {
@@ -5995,7 +5995,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 834,
+      "latency_ms": 377,
       "error": null
     },
     "cert_audit": {
@@ -6011,7 +6011,7 @@
       "not_before": "2026-12-12T00:00:00+00:00",
       "not_after": "2027-01-26T23:59:59+00:00",
       "lifetime_days": 46.0,
-      "days_remaining": 31.0,
+      "days_remaining": 30.2,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "PASS",
@@ -6023,7 +6023,7 @@
     "target": "www.sectigo.com:443",
     "host": "www.sectigo.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:01.820146300+00:00",
+    "checked_at": "2026-12-27T20:07:22.505889600+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -6036,7 +6036,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 832,
+      "latency_ms": 631,
       "error": null
     },
     "fragmented_probe": {
@@ -6050,7 +6050,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 840,
+      "latency_ms": 633,
       "error": null
     },
     "classical_probe": {
@@ -6064,7 +6064,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 802,
+      "latency_ms": 618,
       "error": null
     },
     "cert_audit": {
@@ -6080,7 +6080,7 @@
       "not_before": "2026-11-14T00:00:00+00:00",
       "not_after": "2027-02-12T23:59:59+00:00",
       "lifetime_days": 91.0,
-      "days_remaining": 48.0,
+      "days_remaining": 47.2,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -6092,7 +6092,7 @@
     "target": "www.keyfactor.com:443",
     "host": "www.keyfactor.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:02.262110700+00:00",
+    "checked_at": "2026-12-27T20:07:22.619633500+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -6105,7 +6105,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1176,
+      "latency_ms": 510,
       "error": null
     },
     "fragmented_probe": {
@@ -6119,7 +6119,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1203,
+      "latency_ms": 602,
       "error": null
     },
     "classical_probe": {
@@ -6133,7 +6133,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1112,
+      "latency_ms": 583,
       "error": null
     },
     "cert_audit": {
@@ -6149,7 +6149,7 @@
       "not_before": "2026-11-13T19:11:51+00:00",
       "not_after": "2027-02-11T20:11:39+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 46.9,
+      "days_remaining": 46.0,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -6161,7 +6161,7 @@
     "target": "www.cyberark.com:443",
     "host": "www.cyberark.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:02.020789600+00:00",
+    "checked_at": "2026-12-27T20:07:22.483426800+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -6174,7 +6174,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 753,
+      "latency_ms": 461,
       "error": null
     },
     "fragmented_probe": {
@@ -6188,7 +6188,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 780,
+      "latency_ms": 476,
       "error": null
     },
     "classical_probe": {
@@ -6202,7 +6202,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 778,
+      "latency_ms": 446,
       "error": null
     },
     "cert_audit": {
@@ -6218,7 +6218,7 @@
       "not_before": "2026-12-14T15:36:49+00:00",
       "not_after": "2027-02-12T14:34:58+00:00",
       "lifetime_days": 60.0,
-      "days_remaining": 47.6,
+      "days_remaining": 46.8,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -6230,7 +6230,7 @@
     "target": "www.paloaltonetworks.com:443",
     "host": "www.paloaltonetworks.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:01.303804300+00:00",
+    "checked_at": "2026-12-27T20:07:22.505698900+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -6243,7 +6243,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 589,
+      "latency_ms": 427,
       "error": null
     },
     "fragmented_probe": {
@@ -6257,7 +6257,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 604,
+      "latency_ms": 471,
       "error": null
     },
     "classical_probe": {
@@ -6271,7 +6271,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 591,
+      "latency_ms": 433,
       "error": null
     },
     "cert_audit": {
@@ -6287,7 +6287,7 @@
       "not_before": "2026-01-12T00:00:00+00:00",
       "not_after": "2027-01-13T23:59:59+00:00",
       "lifetime_days": 367.0,
-      "days_remaining": 18.0,
+      "days_remaining": 17.2,
       "sc081_200d": "FAIL",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -6299,7 +6299,7 @@
     "target": "www.crowdstrike.com:443",
     "host": "www.crowdstrike.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:02.027025300+00:00",
+    "checked_at": "2026-12-27T20:07:22.234022+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -6312,7 +6312,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 741,
+      "latency_ms": 248,
       "error": null
     },
     "fragmented_probe": {
@@ -6326,7 +6326,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 820,
+      "latency_ms": 261,
       "error": null
     },
     "classical_probe": {
@@ -6340,7 +6340,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 773,
+      "latency_ms": 248,
       "error": null
     },
     "cert_audit": {
@@ -6356,7 +6356,7 @@
       "not_before": "2026-11-26T15:13:13+00:00",
       "not_after": "2027-02-24T15:13:12+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 59.7,
+      "days_remaining": 58.8,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -6368,7 +6368,7 @@
     "target": "www.wiz.io:443",
     "host": "www.wiz.io",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:02.407556800+00:00",
+    "checked_at": "2026-12-27T20:07:22.617022900+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -6381,7 +6381,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1056,
+      "latency_ms": 389,
       "error": null
     },
     "fragmented_probe": {
@@ -6395,7 +6395,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1049,
+      "latency_ms": 392,
       "error": null
     },
     "classical_probe": {
@@ -6409,7 +6409,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 921,
+      "latency_ms": 371,
       "error": null
     },
     "cert_audit": {
@@ -6425,7 +6425,7 @@
       "not_before": "2026-11-02T17:35:23+00:00",
       "not_after": "2027-01-31T17:35:22+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 35.8,
+      "days_remaining": 34.9,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -6437,7 +6437,7 @@
     "target": "www.snyk.io:443",
     "host": "www.snyk.io",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:02.245617100+00:00",
+    "checked_at": "2026-12-27T20:07:22.586333900+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -6450,7 +6450,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1138,
+      "latency_ms": 516,
       "error": null
     },
     "fragmented_probe": {
@@ -6464,7 +6464,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1138,
+      "latency_ms": 510,
       "error": null
     },
     "classical_probe": {
@@ -6478,7 +6478,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1153,
+      "latency_ms": 520,
       "error": null
     },
     "cert_audit": {
@@ -6494,7 +6494,7 @@
       "not_before": "2026-10-10T00:00:00+00:00",
       "not_after": "2027-04-26T23:59:59+00:00",
       "lifetime_days": 199.0,
-      "days_remaining": 121.0,
+      "days_remaining": 120.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -6506,7 +6506,7 @@
     "target": "www.1password.com:443",
     "host": "www.1password.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:02.476235600+00:00",
+    "checked_at": "2026-12-27T20:07:22.954088600+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -6519,7 +6519,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1009,
+      "latency_ms": 569,
       "error": null
     },
     "fragmented_probe": {
@@ -6533,7 +6533,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1077,
+      "latency_ms": 589,
       "error": null
     },
     "classical_probe": {
@@ -6547,7 +6547,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1079,
+      "latency_ms": 572,
       "error": null
     },
     "cert_audit": {
@@ -6563,7 +6563,7 @@
       "not_before": "2026-11-27T11:43:02+00:00",
       "not_after": "2027-02-25T11:43:01+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 60.5,
+      "days_remaining": 59.6,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -6575,7 +6575,7 @@
     "target": "bitwarden.com:443",
     "host": "bitwarden.com",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:03.154894100+00:00",
+    "checked_at": "2026-12-27T20:07:22.763773400+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -6588,7 +6588,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 927,
+      "latency_ms": 327,
       "error": null
     },
     "fragmented_probe": {
@@ -6602,7 +6602,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 958,
+      "latency_ms": 396,
       "error": null
     },
     "classical_probe": {
@@ -6616,7 +6616,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 955,
+      "latency_ms": 385,
       "error": null
     },
     "cert_audit": {
@@ -6632,7 +6632,7 @@
       "not_before": "2026-11-06T02:22:55+00:00",
       "not_after": "2027-02-04T02:22:54+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 39.1,
+      "days_remaining": 38.3,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -6644,7 +6644,7 @@
     "target": "www.nist.gov:443",
     "host": "www.nist.gov",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:03.210160800+00:00",
+    "checked_at": "2026-12-27T20:07:23.185805+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -6657,7 +6657,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 983,
+      "latency_ms": 572,
       "error": null
     },
     "fragmented_probe": {
@@ -6671,7 +6671,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1023,
+      "latency_ms": 570,
       "error": null
     },
     "classical_probe": {
@@ -6685,7 +6685,7 @@
       "selected_group_id": 23,
       "is_pqc_hybrid": false,
       "is_hrr": true,
-      "latency_ms": 958,
+      "latency_ms": 559,
       "error": null
     },
     "cert_audit": {
@@ -6701,7 +6701,7 @@
       "not_before": "2026-12-20T07:38:13+00:00",
       "not_after": "2027-03-20T07:38:12+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 83.3,
+      "days_remaining": 82.5,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -6713,7 +6713,7 @@
     "target": "www.cisa.gov:443",
     "host": "www.cisa.gov",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:03.220944100+00:00",
+    "checked_at": "2026-12-27T20:07:24.028074600+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -6726,7 +6726,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1019,
+      "latency_ms": 511,
       "error": null
     },
     "fragmented_probe": {
@@ -6740,7 +6740,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1122,
+      "latency_ms": 519,
       "error": null
     },
     "classical_probe": {
@@ -6754,7 +6754,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1026,
+      "latency_ms": 468,
       "error": null
     },
     "cert_audit": {
@@ -6770,7 +6770,7 @@
       "not_before": "2026-08-17T00:00:00+00:00",
       "not_after": "2027-03-03T23:59:59+00:00",
       "lifetime_days": 199.0,
-      "days_remaining": 67.0,
+      "days_remaining": 66.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -6782,7 +6782,7 @@
     "target": "www.enisa.europa.eu:443",
     "host": "www.enisa.europa.eu",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:03.252472800+00:00",
+    "checked_at": "2026-12-27T20:07:23.038784200+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -6795,7 +6795,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1050,
+      "latency_ms": 376,
       "error": null
     },
     "fragmented_probe": {
@@ -6809,7 +6809,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1054,
+      "latency_ms": 419,
       "error": null
     },
     "classical_probe": {
@@ -6823,7 +6823,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 948,
+      "latency_ms": 366,
       "error": null
     },
     "cert_audit": {
@@ -6839,7 +6839,7 @@
       "not_before": "2026-09-01T00:00:00+00:00",
       "not_after": "2027-03-17T23:59:59+00:00",
       "lifetime_days": 198.0,
-      "days_remaining": 81.0,
+      "days_remaining": 80.2,
       "sc081_200d": "PASS",
       "sc081_100d": "FAIL",
       "sc081_47d": "FAIL",
@@ -6851,7 +6851,7 @@
     "target": "cabforum.org:443",
     "host": "cabforum.org",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:03.444515700+00:00",
+    "checked_at": "2026-12-27T20:07:23.118473100+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -6864,7 +6864,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 899,
+      "latency_ms": 356,
       "error": null
     },
     "fragmented_probe": {
@@ -6878,7 +6878,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 917,
+      "latency_ms": 359,
       "error": null
     },
     "classical_probe": {
@@ -6892,7 +6892,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 902,
+      "latency_ms": 342,
       "error": null
     },
     "cert_audit": {
@@ -6908,7 +6908,7 @@
       "not_before": "2026-11-25T08:41:50+00:00",
       "not_after": "2027-02-23T08:41:49+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 58.4,
+      "days_remaining": 57.5,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -6920,7 +6920,7 @@
     "target": "openssf.org:443",
     "host": "openssf.org",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:03.968510300+00:00",
+    "checked_at": "2026-12-27T20:07:23.459781+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -6933,7 +6933,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1223,
+      "latency_ms": 544,
       "error": null
     },
     "fragmented_probe": {
@@ -6947,7 +6947,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 1675,
+      "latency_ms": 676,
       "error": null
     },
     "classical_probe": {
@@ -6961,7 +6961,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 1129,
+      "latency_ms": 617,
       "error": null
     },
     "cert_audit": {
@@ -6977,7 +6977,7 @@
       "not_before": "2026-12-23T05:25:45+00:00",
       "not_after": "2027-03-23T05:25:44+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 86.2,
+      "days_remaining": 85.4,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",
@@ -6989,7 +6989,7 @@
     "target": "www.linuxfoundation.org:443",
     "host": "www.linuxfoundation.org",
     "port": 443,
-    "checked_at": "2026-12-26T23:32:03.446571800+00:00",
+    "checked_at": "2026-12-27T20:07:23.182216500+00:00",
     "verdict": "PQC_ACTIVE",
     "hybrid_probe": {
       "status": "ok",
@@ -7002,7 +7002,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 837,
+      "latency_ms": 341,
       "error": null
     },
     "fragmented_probe": {
@@ -7016,7 +7016,7 @@
       "selected_group_id": 4588,
       "is_pqc_hybrid": true,
       "is_hrr": false,
-      "latency_ms": 835,
+      "latency_ms": 439,
       "error": null
     },
     "classical_probe": {
@@ -7030,7 +7030,7 @@
       "selected_group_id": 29,
       "is_pqc_hybrid": false,
       "is_hrr": false,
-      "latency_ms": 789,
+      "latency_ms": 412,
       "error": null
     },
     "cert_audit": {
@@ -7046,7 +7046,7 @@
       "not_before": "2026-12-05T14:41:12+00:00",
       "not_after": "2027-03-05T15:41:05+00:00",
       "lifetime_days": 90.0,
-      "days_remaining": 68.7,
+      "days_remaining": 67.8,
       "sc081_200d": "PASS",
       "sc081_100d": "PASS",
       "sc081_47d": "FAIL",

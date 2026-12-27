@@ -74,7 +74,12 @@ fn describe_public_key(spki: &SubjectPublicKeyInfo<'_>) -> (String, String) {
         }
         Ok(PublicKey::EC(ec)) => {
             let bits = ec.key_size();
-            let alg = match spki.algorithm.parameters.as_ref().and_then(|p| p.as_oid().ok()) {
+            let alg = match spki
+                .algorithm
+                .parameters
+                .as_ref()
+                .and_then(|p| p.as_oid().ok())
+            {
                 Some(oid) => match oid.to_id_string().as_str() {
                     "1.2.840.10045.3.1.7" => "ECDSA-P256".to_string(),
                     "1.3.132.0.34" => "ECDSA-P384".to_string(),
@@ -93,11 +98,21 @@ fn describe_public_key(spki: &SubjectPublicKeyInfo<'_>) -> (String, String) {
             let oid = spki.algorithm.algorithm.to_id_string();
             // NIST FIPS 204 ML-DSA / FIPS 205 SLH-DSA OID arc prefixes
             let status = match oid.as_str() {
-                "2.16.840.1.101.3.4.3.17" => return ("ML-DSA-44".to_string(), "pqc_fips204".to_string()),
-                "2.16.840.1.101.3.4.3.18" => return ("ML-DSA-65".to_string(), "pqc_fips204".to_string()),
-                "2.16.840.1.101.3.4.3.19" => return ("ML-DSA-87".to_string(), "pqc_fips204_cnsa2".to_string()),
-                "1.3.101.112" => return ("Ed25519".to_string(), "quantum_vulnerable_shor".to_string()),
-                "1.3.101.113" => return ("Ed448".to_string(), "quantum_vulnerable_shor".to_string()),
+                "2.16.840.1.101.3.4.3.17" => {
+                    return ("ML-DSA-44".to_string(), "pqc_fips204".to_string())
+                }
+                "2.16.840.1.101.3.4.3.18" => {
+                    return ("ML-DSA-65".to_string(), "pqc_fips204".to_string())
+                }
+                "2.16.840.1.101.3.4.3.19" => {
+                    return ("ML-DSA-87".to_string(), "pqc_fips204_cnsa2".to_string())
+                }
+                "1.3.101.112" => {
+                    return ("Ed25519".to_string(), "quantum_vulnerable_shor".to_string())
+                }
+                "1.3.101.113" => {
+                    return ("Ed448".to_string(), "quantum_vulnerable_shor".to_string())
+                }
                 _ => "unknown".to_string(),
             };
             (format!("OID:{oid}"), status)
