@@ -1,6 +1,7 @@
 mod cert_audit;
 mod probe;
 mod report;
+mod tls13_decrypt;
 mod tls_wire;
 
 use std::path::PathBuf;

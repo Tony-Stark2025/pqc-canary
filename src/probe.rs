@@ -13,10 +13,14 @@ use tokio::time::timeout;
 
 use crate::cert_audit::{audit_cert_chain, CertAudit};
 use crate::report::{ProbeOutcome, ScanResult, TargetVerdict};
+use crate::tls13_decrypt::{
+    compute_shared_secret, decrypt_record, derive_server_handshake_cipher,
+    parse_tls13_certificate_message,
+};
 use crate::tls_wire::{
-    alert_name, build_client_hello, cipher_suite_name, group_name, is_pqc_hybrid_group,
-    parse_server_record, parse_tls12_certificate_message, version_name, PlaintextCertChain,
-    ProbeProfile, ServerResponse,
+    alert_name, build_client_hello, build_client_hello_with_secrets, cipher_suite_name, group_name,
+    is_pqc_hybrid_group, parse_server_record, parse_tls12_certificate_message, version_name,
+    PlaintextCertChain, ProbeProfile, ServerResponse, TLS_VERSION_1_3,
 };
 
 #[derive(Debug, Clone)]
@@ -68,13 +72,12 @@ pub fn parse_target(raw: &str, default_port: u16) -> (String, u16) {
     (trimmed.to_string(), default_port)
 }
 
-async fn read_tls_record(stream: &mut TcpStream) -> Result<(u8, Vec<u8>)> {
+async fn read_tls_record_raw(stream: &mut TcpStream) -> Result<([u8; 5], Vec<u8>)> {
     let mut header = [0u8; 5];
     stream
         .read_exact(&mut header)
         .await
         .context("reading TLS record header")?;
-    let content_type = header[0];
     let len = u16::from_be_bytes([header[3], header[4]]) as usize;
     if len > 18432 {
         bail!("TLS record exceeds RFC maximum length: {len}");
@@ -84,7 +87,12 @@ async fn read_tls_record(stream: &mut TcpStream) -> Result<(u8, Vec<u8>)> {
         .read_exact(&mut payload)
         .await
         .context("reading TLS record payload")?;
-    Ok((content_type, payload))
+    Ok((header, payload))
+}
+
+async fn read_tls_record(stream: &mut TcpStream) -> Result<(u8, Vec<u8>)> {
+    let (header, payload) = read_tls_record_raw(stream).await?;
+    Ok((header[0], payload))
 }
 
 async fn run_single_hello(
@@ -197,6 +205,89 @@ async fn run_single_hello(
     }
 }
 
+async fn fetch_tls13_cert_chain(
+    host: &str,
+    port: u16,
+    timeout_ms: u64,
+) -> Result<PlaintextCertChain> {
+    let (pkt, secrets) = build_client_hello_with_secrets(host, ProbeProfile::HybridPqc)?;
+    let addr = format!("{host}:{port}");
+    let fut = async {
+        let mut stream = TcpStream::connect(&addr).await?;
+        let _ = stream.set_nodelay(true);
+        stream.write_all(&pkt.record).await?;
+        stream.flush().await?;
+
+        let (ct, sh_payload) = read_tls_record(&mut stream).await?;
+        let sh = match parse_server_record(ct, &sh_payload)? {
+            ServerResponse::ServerHello(info) => info,
+            ServerResponse::Alert(a) => {
+                bail!("TLS 1.3 cert probe alert: {}", alert_name(a.description))
+            }
+            ServerResponse::UnexpectedRecord { content_type, len } => {
+                bail!("unexpected record 0x{content_type:02X} ({len}B)")
+            }
+        };
+        if sh.negotiated_version != TLS_VERSION_1_3 {
+            bail!(
+                "server selected {} instead of TLS 1.3",
+                version_name(sh.negotiated_version)
+            );
+        }
+        if sh.is_hello_retry_request {
+            bail!("server sent HelloRetryRequest during TLS 1.3 cert extraction");
+        }
+        let group = sh
+            .selected_group
+            .ok_or_else(|| anyhow::anyhow!("missing selected_group in TLS 1.3 ServerHello"))?;
+        let server_kx = sh
+            .key_exchange
+            .ok_or_else(|| anyhow::anyhow!("missing key_exchange in TLS 1.3 ServerHello"))?;
+
+        let shared_secret = compute_shared_secret(secrets, group, &server_kx)?;
+        let cipher = derive_server_handshake_cipher(
+            sh.cipher_suite,
+            &shared_secret,
+            &pkt.record[5..],
+            &sh_payload,
+        )?;
+
+        let mut hs_buf = Vec::with_capacity(8192);
+        let mut seq = 0u64;
+        for _ in 0..16 {
+            let (hdr, rec_payload) = read_tls_record_raw(&mut stream).await?;
+            match hdr[0] {
+                0x14 => continue, // middlebox ChangeCipherSpec
+                0x15 => {
+                    let desc = rec_payload.get(1).copied().unwrap_or(255);
+                    bail!("TLS 1.3 alert after ServerHello: {}", alert_name(desc));
+                }
+                0x17 => {
+                    let (inner_ct, pt) = decrypt_record(&cipher, seq, &hdr, &rec_payload)?;
+                    seq += 1;
+                    if inner_ct == 0x15 {
+                        let desc = pt.get(1).copied().unwrap_or(255);
+                        bail!("encrypted TLS 1.3 alert: {}", alert_name(desc));
+                    }
+                    if inner_ct == 0x16 {
+                        hs_buf.extend_from_slice(&pt);
+                        if let Some(chain) = parse_tls13_certificate_message(&hs_buf)? {
+                            return Ok(chain);
+                        }
+                    }
+                }
+                other => bail!("unexpected record type 0x{other:02X} after ServerHello"),
+            }
+        }
+        bail!("TLS 1.3 Certificate message not found within 16 records")
+    };
+
+    match timeout(Duration::from_millis(timeout_ms), fut).await {
+        Err(_) => bail!("TLS 1.3 certificate probe timed out after {timeout_ms}ms"),
+        Ok(res) => res,
+    }
+}
+
 async fn fetch_tls12_cert_chain(
     host: &str,
     port: u16,
@@ -299,11 +390,14 @@ pub async fn scan_target(raw: &str, cfg: &ProbeConfig) -> ScanResult {
     let verdict = classify_verdict(&hybrid, &frag, &classical);
 
     let cert_audit: Option<CertAudit> = if cfg.inspect_certs {
-        match fetch_tls12_cert_chain(&host, port, cfg.timeout_ms).await {
+        match fetch_tls13_cert_chain(&host, port, cfg.timeout_ms).await {
             Ok(chain) => Some(audit_cert_chain(&chain.certs_der, chain.handshake_bytes)),
-            Err(e) => Some(CertAudit::unavailable(format!(
-                "tls13_only_or_rejected: {e}"
-            ))),
+            Err(tls13_err) => match fetch_tls12_cert_chain(&host, port, cfg.timeout_ms).await {
+                Ok(chain) => Some(audit_cert_chain(&chain.certs_der, chain.handshake_bytes)),
+                Err(tls12_err) => Some(CertAudit::unavailable(format!(
+                    "tls13_failed ({tls13_err}); tls12_failed ({tls12_err})"
+                ))),
+            },
         }
     } else {
         None

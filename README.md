@@ -50,7 +50,7 @@ Every target receives **4 concurrent wire probes**:
 1. **`hybrid_probe`** — TLS 1.3 `ClientHello` offering `X25519MLKEM768` (`0x11EC`, 1,216B key share generated with genuine pure-Rust FIPS 203 `ml-kem` + `x25519-dalek`) plus classical `x25519` fallback.
 2. **`fragmented_probe`** — the same fat hybrid `ClientHello` intentionally split across **two TCP segments** (`--split-at 512 --split-delay-ms 15`) to catch single-`read()` parsers, DPI buffers, and middlebox timeouts.
 3. **`classical_probe`** — classical `x25519`-only baseline to distinguish a dead host from a PQC/MTU-specific failure.
-4. **`cert_probe`** — plaintext TLS 1.2 `Certificate` chain extraction to measure exact wire byte size, chain depth, leaf key/signature algorithm, and `SC-081v3` (200d / 100d / 47d) readiness.
+4. **`cert_probe`** — completes a full pure-Rust TLS 1.3 handshake (`X25519MLKEM768` via `ml-kem` + `x25519-dalek`, HKDF/AES-GCM/ChaCha20-Poly1305) to decrypt the `Certificate` chain directly off the wire — even on TLS 1.3-only hosts like `etherscan.io` — falling back to plaintext TLS 1.2 only when needed. Measures exact wire byte size, chain depth, leaf key/signature algorithm, and `SC-081v3` (200d / 100d / 47d) readiness.
 
 ### Verdicts
 
@@ -75,13 +75,12 @@ Raw output: [benchmarks/seed-2026-12-27.json](benchmarks/seed-2026-12-27.json) (
 - Timeout (5s, possibly geo/edge routing): **2 / 102** (`coinbase.com`, `www.okx.com`)
 - Protocol errors: **0 / 102**
 - Fragmentation-only failures on these major edges: **0 / 102** (fragmentation breaks tend to live behind corporate DPI/legacy origins rather than top CDN edges)
-- `SC-081v3` 100-day cap (hits Mar 15, 2027): **68 pass**, **31 fail** (e.g. `crates.io` 397d, `www.scaleway.com` 397d / 6,508B, `www.paloaltonetworks.com` 367d, `www.netlify.com` 365d, `api.stripe.com` 199d / 7,905B), **3 not inspected** (`etherscan.io` rejected TLS 1.2 cert probe with `protocol_version`; `coinbase.com` and `www.okx.com` timed out)
-- `SC-081v3` 47-day cap (hits Mar 15, 2029): **3 pass**, **96 fail**, **3 not inspected**
+- `SC-081v3` 100-day cap (hits Mar 15, 2027): **69 pass**, **31 fail** (e.g. `crates.io` 397d, `www.scaleway.com` 397d / 6,508B, `www.paloaltonetworks.com` 367d, `www.netlify.com` 365d, `api.stripe.com` 199d / 7,905B), **2 not inspected** (`coinbase.com` and `www.okx.com` timed out)
+- `SC-081v3` 47-day cap (hits Mar 15, 2029): **3 pass**, **97 fail**, **2 not inspected**
 
-## v0.1 Scope & Honest Limitations
+## v0.2 Scope & Honest Limitations
 
-- **Zero C deps:** The `X25519MLKEM768` key share is generated using genuine pure-Rust FIPS 203 `ml-kem` and `x25519-dalek`, so strict servers accept it for negotiation, wire-size, and fragmentation probing. v0.1 does **not** yet perform full TLS 1.3 Finished/Certificate decryption.
-- **Cert inspection on TLS 1.3-only servers:** v0.1 extracts the X.509 certificate chain via a plaintext TLS 1.2 probe. Servers that reject TLS 1.2 report `inspected: false` (`tls13_only_or_rejected`). Full encrypted TLS 1.3 `Certificate` decryption is the planned v0.2 milestone.
+- **Zero C deps, end-to-end TLS 1.3 decryption:** Completes real `X25519MLKEM768` and classical `x25519` key agreements in pure Rust (`ml-kem`, `x25519-dalek`, `sha2`, `hkdf`, `aes-gcm`, `chacha20poly1305`) to decrypt server `Certificate` messages directly. Does not yet follow `HelloRetryRequest` automatically during cert extraction or send client `Finished`.
 
 ## Output Formats
 

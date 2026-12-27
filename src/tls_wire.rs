@@ -7,8 +7,10 @@
 //! - Plaintext TLS 1.2 `Certificate` chain byte-size & X.509 extraction
 
 use anyhow::{anyhow, bail, Result};
-use ml_kem::{kem::Kem, EncapsulationKey, KeyExport, MlKem768};
+use ml_kem::{kem::Kem, DecapsulationKey, EncapsulationKey, KeyExport, MlKem768};
 use x25519_dalek::{EphemeralSecret, PublicKey as X25519PublicKey};
+
+use crate::tls13_decrypt::ClientSecrets;
 
 pub const GROUP_X25519_MLKEM768: u16 = 0x11EC;
 pub const GROUP_SECP256R1_MLKEM768: u16 = 0x11EB;
@@ -60,7 +62,9 @@ pub struct ServerHelloInfo {
     pub negotiated_version: u16,
     pub cipher_suite: u16,
     pub selected_group: Option<u16>,
+    pub key_exchange: Option<Vec<u8>>,
     pub is_hello_retry_request: bool,
+    pub cookie: Option<Vec<u8>>,
     pub record_bytes: usize,
 }
 
@@ -149,16 +153,23 @@ fn fill_random(buf: &mut [u8]) -> Result<()> {
     getrandom::getrandom(buf).map_err(|e| anyhow!("OS RNG error: {e}"))
 }
 
-/// Generates a genuine FIPS 203 ML-KEM-768 encapsulation key (`1,184` bytes) using pure-Rust `ml-kem`.
-fn generate_real_mlkem768_ek() -> Vec<u8> {
-    let (_dk, ek): (_, EncapsulationKey<MlKem768>) = MlKem768::generate_keypair();
-    ek.to_bytes().to_vec()
+/// Generates a genuine FIPS 203 ML-KEM-768 keypair returning `(dk, ek_bytes)`.
+fn generate_real_mlkem768_keypair() -> (DecapsulationKey<MlKem768>, Vec<u8>) {
+    let (dk, ek): (DecapsulationKey<MlKem768>, EncapsulationKey<MlKem768>) =
+        MlKem768::generate_keypair();
+    (dk, ek.to_bytes().to_vec())
 }
 
-/// Generates a genuine RFC 7748 X25519 ephemeral public key (`32` bytes) using pure-Rust `x25519-dalek`.
-fn generate_real_x25519_pub() -> [u8; X25519_PUB_LEN] {
+/// Generates a genuine RFC 7748 X25519 ephemeral keypair returning `(secret, pub_bytes)`.
+fn generate_real_x25519_keypair() -> (EphemeralSecret, [u8; X25519_PUB_LEN]) {
     let secret = EphemeralSecret::random();
-    X25519PublicKey::from(&secret).to_bytes()
+    let pub_bytes = X25519PublicKey::from(&secret).to_bytes();
+    (secret, pub_bytes)
+}
+
+#[cfg(test)]
+fn generate_real_mlkem768_ek() -> Vec<u8> {
+    generate_real_mlkem768_keypair().1
 }
 
 fn push_u16(out: &mut Vec<u8>, v: u16) {
@@ -217,6 +228,18 @@ fn build_sig_algs_extension() -> Vec<u8> {
 }
 
 pub fn build_client_hello(sni: &str, profile: ProbeProfile) -> Result<ClientHelloPacket> {
+    Ok(build_client_hello_with_secrets(sni, profile)?.0)
+}
+
+pub fn build_client_hello_with_secrets(
+    sni: &str,
+    profile: ProbeProfile,
+) -> Result<(ClientHelloPacket, ClientSecrets)> {
+    let mut secrets = ClientSecrets {
+        mlkem_dk: None,
+        hybrid_x25519: None,
+        classical_x25519: None,
+    };
     let mut random = [0u8; 32];
     fill_random(&mut random)?;
     let mut session_id = [0u8; 32];
@@ -273,10 +296,14 @@ pub fn build_client_hello(sni: &str, profile: ProbeProfile) -> Result<ClientHell
             // supported_versions: TLS 1.3, TLS 1.2
             push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03]);
 
-            let mut ek_plus_x25519 = generate_real_mlkem768_ek();
-            ek_plus_x25519.extend_from_slice(&generate_real_x25519_pub());
+            let (dk, mut ek_plus_x25519) = generate_real_mlkem768_keypair();
+            let (hyb_x_sk, hyb_x_pk) = generate_real_x25519_keypair();
+            ek_plus_x25519.extend_from_slice(&hyb_x_pk);
 
-            let x25519_fallback = generate_real_x25519_pub();
+            let (cls_x_sk, x25519_fallback) = generate_real_x25519_keypair();
+            secrets.mlkem_dk = Some(dk);
+            secrets.hybrid_x25519 = Some(hyb_x_sk);
+            secrets.classical_x25519 = Some(cls_x_sk);
 
             let mut shares =
                 Vec::with_capacity(2 + 4 + ek_plus_x25519.len() + 4 + x25519_fallback.len());
@@ -308,8 +335,11 @@ pub fn build_client_hello(sni: &str, profile: ProbeProfile) -> Result<ClientHell
             );
             push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03]);
 
-            let mut ek_plus_x25519 = generate_real_mlkem768_ek();
-            ek_plus_x25519.extend_from_slice(&generate_real_x25519_pub());
+            let (dk, mut ek_plus_x25519) = generate_real_mlkem768_keypair();
+            let (hyb_x_sk, hyb_x_pk) = generate_real_x25519_keypair();
+            ek_plus_x25519.extend_from_slice(&hyb_x_pk);
+            secrets.mlkem_dk = Some(dk);
+            secrets.hybrid_x25519 = Some(hyb_x_sk);
 
             let mut shares = Vec::with_capacity(2 + 4 + ek_plus_x25519.len());
             push_u16(&mut shares, (4 + ek_plus_x25519.len()) as u16);
@@ -355,7 +385,8 @@ pub fn build_client_hello(sni: &str, profile: ProbeProfile) -> Result<ClientHell
             );
             push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03]);
 
-            let x25519_key = generate_real_x25519_pub();
+            let (cls_x_sk, x25519_key) = generate_real_x25519_keypair();
+            secrets.classical_x25519 = Some(cls_x_sk);
             let mut shares = Vec::with_capacity(2 + 4 + x25519_key.len());
             push_u16(&mut shares, (4 + x25519_key.len()) as u16);
             push_u16(&mut shares, GROUP_X25519);
@@ -393,11 +424,14 @@ pub fn build_client_hello(sni: &str, profile: ProbeProfile) -> Result<ClientHell
     record.extend_from_slice(&handshake);
 
     let total_bytes = record.len();
-    Ok(ClientHelloPacket {
-        record,
-        key_share_bytes,
-        total_bytes,
-    })
+    Ok((
+        ClientHelloPacket {
+            record,
+            key_share_bytes,
+            total_bytes,
+        },
+        secrets,
+    ))
 }
 
 fn read_u16(data: &[u8], off: usize) -> Result<u16> {
@@ -475,6 +509,8 @@ pub fn parse_server_record(content_type: u8, payload: &[u8]) -> Result<ServerRes
 
     let mut negotiated_version = legacy_version;
     let mut selected_group: Option<u16> = None;
+    let mut key_exchange: Option<Vec<u8>> = None;
+    let mut cookie: Option<Vec<u8>> = None;
 
     if off + 2 <= body.len() {
         let exts_len = read_u16(body, off)? as usize;
@@ -492,11 +528,25 @@ pub fn parse_server_record(content_type: u8, payload: &[u8]) -> Result<ServerRes
                 0x002B if ext_data.len() == 2 => {
                     negotiated_version = read_u16(ext_data, 0)?;
                 }
+                0x002C => {
+                    if ext_data.len() >= 2 {
+                        let clen = read_u16(ext_data, 0)? as usize;
+                        if 2 + clen <= ext_data.len() {
+                            cookie = Some(ext_data[2..2 + clen].to_vec());
+                        }
+                    }
+                }
                 0x0033 => {
-                    // ServerHello key_share: group (2) + key_exchange (vec)
+                    // ServerHello key_share: group (2) + key_exchange_len (2) + key_exchange
                     // HelloRetryRequest key_share: selected_group (2) only
                     if ext_data.len() >= 2 {
                         selected_group = Some(read_u16(ext_data, 0)?);
+                        if !is_hrr && ext_data.len() >= 4 {
+                            let kx_len = read_u16(ext_data, 2)? as usize;
+                            if 4 + kx_len <= ext_data.len() {
+                                key_exchange = Some(ext_data[4..4 + kx_len].to_vec());
+                            }
+                        }
                     }
                 }
                 _ => {}
@@ -509,7 +559,9 @@ pub fn parse_server_record(content_type: u8, payload: &[u8]) -> Result<ServerRes
         negotiated_version,
         cipher_suite,
         selected_group,
+        key_exchange,
         is_hello_retry_request: is_hrr,
+        cookie,
         record_bytes: payload.len() + 5,
     }))
 }
