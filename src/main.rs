@@ -10,7 +10,7 @@ use anyhow::{Context, Result};
 use clap::{Parser, Subcommand, ValueEnum};
 use tokio::sync::Semaphore;
 
-use crate::probe::{scan_target, ProbeConfig};
+use crate::probe::{diagnose_target, scan_target, ProbeConfig};
 use crate::report::{
     diff_baselines, render_cbom, render_sarif, render_table, should_fail, ScanResult,
 };
@@ -136,6 +136,17 @@ enum Commands {
 
         #[arg(long)]
         current: PathBuf,
+    },
+
+    /// Run a key-share & multi-offset TCP fragmentation matrix against one target.
+    Diagnose {
+        target: String,
+
+        #[arg(long, default_value_t = 443)]
+        port: u16,
+
+        #[arg(long, default_value_t = 5000)]
+        timeout_ms: u64,
     },
 }
 
@@ -314,6 +325,14 @@ async fn main() -> ExitCode {
                 }
                 (Err(e), _) | (_, Err(e)) => Err(e),
             }
+        }
+        Commands::Diagnose {
+            target,
+            port,
+            timeout_ms,
+        } => {
+            print!("{}", diagnose_target(&target, port, timeout_ms).await);
+            Ok(false)
         }
     };
 

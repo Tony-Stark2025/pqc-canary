@@ -324,3 +324,35 @@ pub async fn scan_target(raw: &str, cfg: &ProbeConfig) -> ScanResult {
         notes,
     }
 }
+
+pub async fn diagnose_target(raw: &str, default_port: u16, timeout_ms: u64) -> String {
+    let (host, port) = parse_target(raw, default_port);
+    let mut out = format!("=== DIAGNOSE {host}:{port} ===\n");
+    let profiles = [
+        ("hybrid+x25519", ProbeProfile::HybridPqc, None),
+        ("hybrid-only", ProbeProfile::HybridOnly, None),
+        ("classical-x25519", ProbeProfile::ClassicalOnly, None),
+        ("classical-p256", ProbeProfile::P256Only, None),
+        ("hybrid-split-1B", ProbeProfile::HybridPqc, Some((1, 15))),
+        ("hybrid-split-64B", ProbeProfile::HybridPqc, Some((64, 15))),
+        ("hybrid-split-256B", ProbeProfile::HybridPqc, Some((256, 15))),
+        ("hybrid-split-512B", ProbeProfile::HybridPqc, Some((512, 15))),
+        ("hybrid-split-1024B", ProbeProfile::HybridPqc, Some((1024, 15))),
+        ("hybrid-split-1350B", ProbeProfile::HybridPqc, Some((1350, 15))),
+    ];
+    for (label, profile, split) in profiles {
+        let res = run_single_hello(&host, port, profile, split, timeout_ms).await;
+        out.push_str(&format!(
+            "{:<20} status={:<8} ver={:<8} group={:<16} hrr={:<5} ch={}B sh={} {} \n",
+            label,
+            res.status,
+            res.tls_version.as_deref().unwrap_or("-"),
+            res.selected_group.as_deref().unwrap_or("-"),
+            res.is_hrr,
+            res.client_hello_bytes,
+            res.server_hello_bytes.map(|v| format!("{v}B")).unwrap_or_else(|| "-".to_string()),
+            res.error.as_deref().unwrap_or("")
+        ));
+    }
+    out
+}

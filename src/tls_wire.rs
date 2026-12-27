@@ -32,10 +32,14 @@ const MLKEM_Q: u16 = 3329;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ProbeProfile {
-    /// Offers TLS 1.3 + TLS 1.2 with `X25519MLKEM768` preferred and classical fallbacks.
+    /// Offers TLS 1.3 + TLS 1.2 with `X25519MLKEM768` preferred and classical `x25519` fallback.
     HybridPqc,
+    /// Offers `X25519MLKEM768` key share only (isolates strict server key-share rejection).
+    HybridOnly,
     /// Offers TLS 1.3 + TLS 1.2 with classical `X25519` / P-256 / P-384 only.
     ClassicalOnly,
+    /// Offers TLS 1.3 + TLS 1.2 with `secp256r1` key share only (isolates P-256-only edges like Azure).
+    P256Only,
     /// Offers TLS 1.2 only so servers return the `Certificate` chain in plaintext.
     Tls12CertExtract,
 }
@@ -296,6 +300,52 @@ pub fn build_client_hello(sni: &str, profile: ProbeProfile) -> Result<ClientHell
             shares.extend_from_slice(&x25519_fallback);
 
             key_share_bytes = ek_plus_x25519.len();
+            push_ext(&mut exts, 0x0033, &shares);
+        }
+        ProbeProfile::HybridOnly => {
+            let groups = [
+                GROUP_X25519_MLKEM768,
+                GROUP_X25519,
+                GROUP_SECP256R1,
+                GROUP_SECP384R1,
+            ];
+            push_ext(&mut exts, 0x000A, &build_supported_groups_extension(&groups));
+            push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03]);
+
+            let mut ek_plus_x25519 = generate_fips203_like_mlkem768_ek()?;
+            let mut x25519_key = [0u8; X25519_PUB_LEN];
+            fill_random(&mut x25519_key)?;
+            ek_plus_x25519.extend_from_slice(&x25519_key);
+
+            let mut shares = Vec::with_capacity(2 + 4 + ek_plus_x25519.len());
+            push_u16(&mut shares, (4 + ek_plus_x25519.len()) as u16);
+            push_u16(&mut shares, GROUP_X25519_MLKEM768);
+            push_u16(&mut shares, ek_plus_x25519.len() as u16);
+            shares.extend_from_slice(&ek_plus_x25519);
+
+            key_share_bytes = ek_plus_x25519.len();
+            push_ext(&mut exts, 0x0033, &shares);
+        }
+        ProbeProfile::P256Only => {
+            let groups = [GROUP_SECP256R1, GROUP_SECP384R1];
+            push_ext(&mut exts, 0x000A, &build_supported_groups_extension(&groups));
+            push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03]);
+
+            // Uncompressed P-256 generator point G (always a valid curve point for probing).
+            const P256_G: [u8; 65] = [
+                0x04,
+                0x6B, 0x17, 0xD1, 0xF2, 0xE1, 0x2C, 0x42, 0x47, 0xF8, 0xBC, 0xE6, 0xE5, 0x63, 0xA4, 0x40, 0xF2,
+                0x77, 0x03, 0x7D, 0x81, 0x2D, 0xEB, 0x33, 0xA0, 0xF4, 0xA1, 0x39, 0x45, 0xD8, 0x98, 0xC2, 0x96,
+                0x4F, 0xE3, 0x42, 0xE2, 0xFE, 0x1A, 0x7F, 0x9B, 0x8E, 0xE7, 0xEB, 0x4A, 0x7C, 0x0F, 0x9E, 0x16,
+                0x2B, 0xCE, 0x33, 0x57, 0x6B, 0x31, 0x5E, 0xCE, 0xCB, 0xB6, 0x40, 0x68, 0x37, 0xBF, 0x51, 0xF5,
+            ];
+            let mut shares = Vec::with_capacity(2 + 4 + P256_G.len());
+            push_u16(&mut shares, (4 + P256_G.len()) as u16);
+            push_u16(&mut shares, GROUP_SECP256R1);
+            push_u16(&mut shares, P256_G.len() as u16);
+            shares.extend_from_slice(&P256_G);
+
+            key_share_bytes = P256_G.len();
             push_ext(&mut exts, 0x0033, &shares);
         }
         ProbeProfile::ClassicalOnly => {
