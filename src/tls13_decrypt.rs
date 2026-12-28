@@ -90,6 +90,9 @@ pub fn compute_shared_secret(
 
             let srv_x: [u8; 32] = server_key_exchange[1088..1120].try_into()?;
             let x_ss = x_priv.diffie_hellman(&X25519PublicKey::from(srv_x));
+            if !x_ss.was_contributory() {
+                bail!("non-contributory X25519 shared secret (low-order/zero point)");
+            }
 
             let mut combined = Vec::with_capacity(64);
             combined.extend_from_slice(mlkem_ss.as_slice());
@@ -108,6 +111,9 @@ pub fn compute_shared_secret(
                 .ok_or_else(|| anyhow!("missing classical X25519 secret"))?;
             let srv_x: [u8; 32] = server_key_exchange.try_into()?;
             let x_ss = x_priv.diffie_hellman(&X25519PublicKey::from(srv_x));
+            if !x_ss.was_contributory() {
+                bail!("non-contributory X25519 shared secret (low-order/zero point)");
+            }
             Ok(x_ss.as_bytes().to_vec())
         }
         other => bail!("TLS 1.3 decryption unsupported for group 0x{other:04X}"),
@@ -237,6 +243,9 @@ pub fn decrypt_record(
     let inner_ct = pt
         .pop()
         .ok_or_else(|| anyhow!("empty TLS 1.3 inner plaintext"))?;
+    if pt.len() > 16_384 {
+        bail!("TLS 1.3 inner plaintext exceeds 16384B limit: {}", pt.len());
+    }
     Ok((inner_ct, pt))
 }
 
@@ -265,31 +274,54 @@ pub fn parse_tls13_certificate_message(
                 bail!("empty TLS 1.3 Certificate message");
             }
             let ctx_len = body[0] as usize;
+            if ctx_len != 0 {
+                bail!("non-empty TLS 1.3 server certificate_request_context ({ctx_len}B)");
+            }
             let list_off = 1 + ctx_len;
             if list_off + 3 > body.len() {
                 bail!("truncated TLS 1.3 Certificate list");
             }
             let list_len = read_u24(body, list_off)?;
             let mut c_off = list_off + 3;
-            let c_end = c_off + list_len;
-            if c_end > body.len() {
+            let c_end = c_off
+                .checked_add(list_len)
+                .ok_or_else(|| anyhow!("TLS 1.3 Certificate list length overflow"))?;
+            if c_end != body.len() {
                 bail!("invalid TLS 1.3 Certificate list length");
             }
             let mut certs = Vec::new();
-            while c_off + 3 <= c_end {
+            while c_off < c_end {
+                if c_off + 3 > c_end {
+                    bail!("truncated TLS 1.3 DER cert length");
+                }
                 let der_len = read_u24(body, c_off)?;
                 c_off += 3;
-                if c_off + der_len > c_end {
+                if der_len == 0 {
+                    bail!("empty TLS 1.3 DER cert entry");
+                }
+                let next_der = c_off
+                    .checked_add(der_len)
+                    .ok_or_else(|| anyhow!("TLS 1.3 DER cert length overflow"))?;
+                if next_der > c_end {
                     bail!("truncated TLS 1.3 DER cert entry");
                 }
-                certs.push(body[c_off..c_off + der_len].to_vec());
-                c_off += der_len;
+                certs.push(body[c_off..next_der].to_vec());
+                c_off = next_der;
                 // Per-certificate extensions (2-byte length + data)
                 if c_off + 2 > c_end {
                     bail!("truncated TLS 1.3 cert extensions length");
                 }
                 let ext_len = u16::from_be_bytes([body[c_off], body[c_off + 1]]) as usize;
-                c_off += 2 + ext_len;
+                let next_off = c_off
+                    .checked_add(2 + ext_len)
+                    .ok_or_else(|| anyhow!("TLS 1.3 cert extensions overflow"))?;
+                if next_off > c_end {
+                    bail!("truncated TLS 1.3 cert extensions payload");
+                }
+                c_off = next_off;
+            }
+            if c_off != c_end {
+                bail!("trailing bytes in TLS 1.3 Certificate list");
             }
             return Ok(Some(PlaintextCertChain {
                 handshake_bytes: 4 + hs_len,

@@ -8,9 +8,9 @@ use serde::{Deserialize, Serialize};
 use x509_parser::prelude::*;
 use x509_parser::public_key::PublicKey;
 
-pub const SC081_PHASE1_DAYS: f64 = 200.0; // Effective Mar 15, 2026
-pub const SC081_PHASE2_DAYS: f64 = 100.0; // Effective Mar 15, 2027
-pub const SC081_PHASE3_DAYS: f64 = 47.0; // Effective Mar 15, 2029
+pub const SC081_PHASE1_SECS: i64 = 200 * 86_400; // Effective Mar 15, 2026
+pub const SC081_PHASE2_SECS: i64 = 100 * 86_400; // Effective Mar 15, 2027
+pub const SC081_PHASE3_SECS: i64 = 47 * 86_400; // Effective Mar 15, 2029
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -24,6 +24,8 @@ pub enum Sc081Status {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CertAudit {
     pub inspected: bool,
+    /// Explicitly false: v0.3.x inspects wire cert metadata without WebPKI trust-store / SAN / signature verification.
+    pub verified: bool,
     pub reason: Option<String>,
     pub chain_depth: usize,
     pub chain_wire_bytes: usize,
@@ -47,6 +49,7 @@ impl CertAudit {
     pub fn unavailable(reason: String) -> Self {
         Self {
             inspected: false,
+            verified: false,
             reason: Some(reason),
             chain_depth: 0,
             chain_wire_bytes: 0,
@@ -109,6 +112,24 @@ fn describe_public_key(spki: &SubjectPublicKeyInfo<'_>) -> (String, String) {
                 "2.16.840.1.101.3.4.3.19" => {
                     return ("ML-DSA-87".to_string(), "pqc_fips204_cnsa2".to_string())
                 }
+                "2.16.840.1.101.3.4.3.20" => {
+                    return ("SLH-DSA-SHA2-128s".to_string(), "pqc_fips205".to_string())
+                }
+                "2.16.840.1.101.3.4.3.21" => {
+                    return ("SLH-DSA-SHA2-128f".to_string(), "pqc_fips205".to_string())
+                }
+                "2.16.840.1.101.3.4.3.22" => {
+                    return ("SLH-DSA-SHA2-192s".to_string(), "pqc_fips205".to_string())
+                }
+                "2.16.840.1.101.3.4.3.23" => {
+                    return ("SLH-DSA-SHA2-192f".to_string(), "pqc_fips205".to_string())
+                }
+                "2.16.840.1.101.3.4.3.24" => {
+                    return ("SLH-DSA-SHA2-256s".to_string(), "pqc_fips205".to_string())
+                }
+                "2.16.840.1.101.3.4.3.25" => {
+                    return ("SLH-DSA-SHA2-256f".to_string(), "pqc_fips205".to_string())
+                }
                 "1.3.101.112" => {
                     return ("Ed25519".to_string(), "quantum_vulnerable_shor".to_string())
                 }
@@ -122,10 +143,14 @@ fn describe_public_key(spki: &SubjectPublicKeyInfo<'_>) -> (String, String) {
     }
 }
 
-fn evaluate_cap(lifetime_days: f64, cap_days: f64) -> Sc081Status {
-    if lifetime_days <= cap_days {
+fn evaluate_cap_secs(lifetime_secs: i64, cap_secs: i64) -> Sc081Status {
+    // Reject inverted/invalid validity windows (not_before > not_after) outright.
+    if lifetime_secs <= 0 {
+        return Sc081Status::Fail;
+    }
+    if lifetime_secs <= cap_secs {
         Sc081Status::Pass
-    } else if lifetime_days <= cap_days * 1.15 {
+    } else if lifetime_secs <= cap_secs + (cap_secs * 15 / 100) {
         Sc081Status::Warn
     } else {
         Sc081Status::Fail
@@ -137,16 +162,29 @@ pub fn audit_cert_chain(certs_der: &[Vec<u8>], handshake_bytes: usize) -> CertAu
         return CertAudit::unavailable("empty_certificate_chain".to_string());
     };
 
-    let (_, cert) = match parse_x509_certificate(leaf_der) {
+    let (trailing, cert) = match parse_x509_certificate(leaf_der) {
         Ok(parsed) => parsed,
         Err(e) => {
             return CertAudit::unavailable(format!("x509_parse_failed: {e}"));
         }
     };
+    if !trailing.is_empty() {
+        return CertAudit::unavailable(format!(
+            "x509_trailing_bytes: {} trailing bytes in leaf DER",
+            trailing.len()
+        ));
+    }
 
     let not_before_ts = cert.validity().not_before.timestamp();
     let not_after_ts = cert.validity().not_after.timestamp();
-    let lifetime_days = ((not_after_ts - not_before_ts) as f64 / 86_400.0 * 10.0).round() / 10.0;
+    // CA/B Forum BR §6.3.2 inclusive validity period (+1s).
+    let raw_diff = not_after_ts - not_before_ts;
+    let lifetime_secs = if raw_diff < 0 {
+        raw_diff
+    } else {
+        raw_diff.saturating_add(1)
+    };
+    let lifetime_days = (raw_diff as f64 / 86_400.0 * 10.0).round() / 10.0;
     let now_ts = Utc::now().timestamp();
     let days_remaining = ((not_after_ts - now_ts) as f64 / 86_400.0 * 10.0).round() / 10.0;
 
@@ -158,11 +196,16 @@ pub fn audit_cert_chain(certs_der: &[Vec<u8>], handshake_bytes: usize) -> CertAu
 
     let subject_str = cert.subject().to_string();
     let issuer_str = cert.issuer().to_string();
-    let is_self_signed = subject_str == issuer_str;
+    let is_self_signed = cert.subject().as_raw() == cert.issuer().as_raw();
 
     CertAudit {
         inspected: true,
-        reason: None,
+        verified: false,
+        reason: if raw_diff < 0 {
+            Some("invalid_validity_window: not_before > not_after".to_string())
+        } else {
+            None
+        },
         chain_depth: certs_der.len(),
         chain_wire_bytes: handshake_bytes,
         leaf_der_bytes: leaf_der.len(),
@@ -175,9 +218,9 @@ pub fn audit_cert_chain(certs_der: &[Vec<u8>], handshake_bytes: usize) -> CertAu
         not_after,
         lifetime_days: Some(lifetime_days),
         days_remaining: Some(days_remaining),
-        sc081_200d: evaluate_cap(lifetime_days, SC081_PHASE1_DAYS),
-        sc081_100d: evaluate_cap(lifetime_days, SC081_PHASE2_DAYS),
-        sc081_47d: evaluate_cap(lifetime_days, SC081_PHASE3_DAYS),
+        sc081_200d: evaluate_cap_secs(lifetime_secs, SC081_PHASE1_SECS),
+        sc081_100d: evaluate_cap_secs(lifetime_secs, SC081_PHASE2_SECS),
+        sc081_47d: evaluate_cap_secs(lifetime_secs, SC081_PHASE3_SECS),
         quantum_leaf_status: Some(quantum_status),
     }
 }
@@ -188,10 +231,36 @@ mod tests {
 
     #[test]
     fn sc081_caps_classify_accurately() {
-        assert_eq!(evaluate_cap(90.0, SC081_PHASE2_DAYS), Sc081Status::Pass);
-        assert_eq!(evaluate_cap(110.0, SC081_PHASE2_DAYS), Sc081Status::Warn);
-        assert_eq!(evaluate_cap(199.0, SC081_PHASE2_DAYS), Sc081Status::Fail);
-        assert_eq!(evaluate_cap(45.0, SC081_PHASE3_DAYS), Sc081Status::Pass);
-        assert_eq!(evaluate_cap(90.0, SC081_PHASE3_DAYS), Sc081Status::Fail);
+        assert_eq!(
+            evaluate_cap_secs(90 * 86_400, SC081_PHASE2_SECS),
+            Sc081Status::Pass
+        );
+        // 100d + 1s over the inclusive cap must WARN, never round down to PASS.
+        assert_eq!(
+            evaluate_cap_secs(100 * 86_400 + 1, SC081_PHASE2_SECS),
+            Sc081Status::Warn
+        );
+        assert_eq!(
+            evaluate_cap_secs(110 * 86_400, SC081_PHASE2_SECS),
+            Sc081Status::Warn
+        );
+        assert_eq!(
+            evaluate_cap_secs(199 * 86_400, SC081_PHASE2_SECS),
+            Sc081Status::Fail
+        );
+        assert_eq!(
+            evaluate_cap_secs(45 * 86_400, SC081_PHASE3_SECS),
+            Sc081Status::Pass
+        );
+        assert_eq!(
+            evaluate_cap_secs(90 * 86_400, SC081_PHASE3_SECS),
+            Sc081Status::Fail
+        );
+        // Inverted validity window (not_before > not_after) must FAIL.
+        assert_eq!(
+            evaluate_cap_secs(-86_400, SC081_PHASE2_SECS),
+            Sc081Status::Fail
+        );
+        assert_eq!(evaluate_cap_secs(0, SC081_PHASE3_SECS), Sc081Status::Fail);
     }
 }

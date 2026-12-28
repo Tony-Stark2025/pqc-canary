@@ -85,6 +85,12 @@ enum Commands {
         #[arg(long)]
         save_baseline: Option<PathBuf>,
 
+        #[arg(long, default_value_t = false)]
+        force_save_baseline: bool,
+
+        #[arg(long, default_value_t = 8)]
+        concurrency: usize,
+
         #[arg(long, default_value_t = 512)]
         split_at: usize,
 
@@ -120,6 +126,9 @@ enum Commands {
 
         #[arg(long)]
         save_baseline: Option<PathBuf>,
+
+        #[arg(long, default_value_t = false)]
+        force_save_baseline: bool,
 
         #[arg(long, default_value_t = 512)]
         split_at: usize,
@@ -213,11 +222,36 @@ fn emit_output(
     Ok(())
 }
 
+fn maybe_save_baseline(path: Option<PathBuf>, results: &[ScanResult], force: bool) -> Result<()> {
+    let Some(out_path) = path else {
+        return Ok(());
+    };
+    let all_dead = !results.is_empty()
+        && results.iter().all(|r| {
+            matches!(
+                r.verdict,
+                report::TargetVerdict::Unreachable | report::TargetVerdict::Timeout
+            )
+        });
+    if all_dead && !force {
+        anyhow::bail!(
+            "refusing to overwrite baseline {} because 100% of targets were UNREACHABLE/TIMEOUT (pass --force-save-baseline to override)",
+            out_path.display()
+        );
+    }
+    std::fs::write(
+        &out_path,
+        serde_json::to_string_pretty(results).unwrap_or_default(),
+    )
+    .with_context(|| format!("saving baseline {}", out_path.display()))?;
+    Ok(())
+}
+
 #[tokio::main]
 async fn main() -> ExitCode {
     let cli = Cli::parse();
 
-    let result = match cli.command {
+    let result: Result<u8> = match cli.command {
         Commands::Check {
             targets,
             port,
@@ -225,6 +259,8 @@ async fn main() -> ExitCode {
             fail_on,
             baseline,
             save_baseline,
+            force_save_baseline,
+            concurrency,
             split_at,
             split_delay_ms,
             timeout_ms,
@@ -237,7 +273,7 @@ async fn main() -> ExitCode {
                 split_delay_ms,
                 inspect_certs: !no_cert,
             };
-            let results = run_probes(targets, cfg, 8).await;
+            let results = run_probes(targets, cfg, concurrency).await;
             let regressions = match baseline {
                 Some(path) => match load_json_results(&path) {
                     Ok(base) => diff_baselines(&base, &results),
@@ -248,20 +284,21 @@ async fn main() -> ExitCode {
                 },
                 None => vec![],
             };
-            if let Some(out_path) = save_baseline {
-                if let Err(e) = std::fs::write(
-                    &out_path,
-                    serde_json::to_string_pretty(&results).unwrap_or_default(),
-                ) {
-                    eprintln!("error saving baseline: {e}");
-                    return ExitCode::FAILURE;
-                }
+            if let Err(e) = maybe_save_baseline(save_baseline, &results, force_save_baseline) {
+                eprintln!("error: {e}");
+                return ExitCode::FAILURE;
             }
             if let Err(e) = emit_output(&results, &regressions, format) {
                 eprintln!("error: {e}");
                 return ExitCode::FAILURE;
             }
-            Ok(should_fail(&results, &regressions, fail_on.as_str()))
+            if fail_on.as_str() != "none" && !regressions.is_empty() {
+                Ok(3)
+            } else if should_fail(&results, &regressions, fail_on.as_str()) {
+                Ok(2)
+            } else {
+                Ok(0)
+            }
         }
         Commands::Batch {
             file,
@@ -271,6 +308,7 @@ async fn main() -> ExitCode {
             fail_on,
             baseline,
             save_baseline,
+            force_save_baseline,
             split_at,
             split_delay_ms,
             timeout_ms,
@@ -307,20 +345,21 @@ async fn main() -> ExitCode {
                 },
                 None => vec![],
             };
-            if let Some(out_path) = save_baseline {
-                if let Err(e) = std::fs::write(
-                    &out_path,
-                    serde_json::to_string_pretty(&results).unwrap_or_default(),
-                ) {
-                    eprintln!("error saving baseline: {e}");
-                    return ExitCode::FAILURE;
-                }
+            if let Err(e) = maybe_save_baseline(save_baseline, &results, force_save_baseline) {
+                eprintln!("error: {e}");
+                return ExitCode::FAILURE;
             }
             if let Err(e) = emit_output(&results, &regressions, format) {
                 eprintln!("error: {e}");
                 return ExitCode::FAILURE;
             }
-            Ok(should_fail(&results, &regressions, fail_on.as_str()))
+            if fail_on.as_str() != "none" && !regressions.is_empty() {
+                Ok(3)
+            } else if should_fail(&results, &regressions, fail_on.as_str()) {
+                Ok(2)
+            } else {
+                Ok(0)
+            }
         }
         Commands::Diff { baseline, current } => {
             match (load_json_results(&baseline), load_json_results(&current)) {
@@ -328,12 +367,12 @@ async fn main() -> ExitCode {
                     let regs = diff_baselines(&base, &cur);
                     if regs.is_empty() {
                         println!("No regressions detected.");
-                        Ok(false)
+                        Ok(0)
                     } else {
                         for r in &regs {
                             println!("[!] {} ({}): {} -> {}", r.target, r.kind, r.before, r.after);
                         }
-                        Ok(true)
+                        Ok(3)
                     }
                 }
                 (Err(e), _) | (_, Err(e)) => Err(e),
@@ -345,20 +384,19 @@ async fn main() -> ExitCode {
             timeout_ms,
         } => {
             print!("{}", diagnose_target(&target, port, timeout_ms).await);
-            Ok(false)
+            Ok(0)
         }
         Commands::Report { input } => match load_json_results(&input) {
             Ok(results) => {
                 print!("{}", render_markdown(&results, &[]));
-                Ok(false)
+                Ok(0)
             }
             Err(e) => Err(e),
         },
     };
 
     match result {
-        Ok(true) => ExitCode::from(2),
-        Ok(false) => ExitCode::SUCCESS,
+        Ok(code) => ExitCode::from(code),
         Err(e) => {
             eprintln!("error: {e}");
             ExitCode::FAILURE

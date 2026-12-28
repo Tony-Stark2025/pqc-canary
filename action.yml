@@ -9,7 +9,7 @@ inputs:
     description: "Newline-separated list of hostnames (or host:port) to check"
     required: true
   version:
-    description: "Release tag to download (e.g. v0.3.2). Falls back to source build if unavailable."
+    description: "Pinned release tag to download (e.g. v0.3.3). Defaults to latest."
     required: false
     default: "latest"
   format:
@@ -32,6 +32,10 @@ inputs:
     description: "Per-probe TCP/TLS timeout in milliseconds"
     required: false
     default: "5000"
+  allow-source-build:
+    description: "Fall back to compiling from source with Cargo if prebuilt release download fails"
+    required: false
+    default: "true"
 
 runs:
   using: "composite"
@@ -39,54 +43,93 @@ runs:
     - name: Resolve pqc-canary binary
       id: bin
       shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+        GH_TOKEN: ${{ github.token }}
       run: |
         set -euo pipefail
         REPO="Tony-Stark2025/pqc-canary"
+        EXT="tar.gz"
+        BIN_NAME="pqc-canary"
         case "${RUNNER_OS}-${RUNNER_ARCH}" in
           Linux-X64) TARGET="x86_64-unknown-linux-gnu" ;;
+          Linux-ARM64) TARGET="aarch64-unknown-linux-gnu" ;;
           macOS-ARM64) TARGET="aarch64-apple-darwin" ;;
+          Windows-X64) TARGET="x86_64-pc-windows-msvc"; EXT="zip"; BIN_NAME="pqc-canary.exe" ;;
           *) TARGET="" ;;
         esac
-        TAG="${{ inputs.version }}"
+        TAG="$INPUT_VERSION"
         if [ "$TAG" = "latest" ] && [ -n "$TARGET" ]; then
-          TAG="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -n1 || true)"
+          AUTH_ARGS=()
+          if [ -n "${GH_TOKEN:-}" ]; then
+            AUTH_ARGS=(-H "Authorization: Bearer ${GH_TOKEN}")
+          fi
+          TAG="$(curl -fsSL "${AUTH_ARGS[@]}" "https://api.github.com/repos/${REPO}/releases/latest" | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -n1 || true)"
         fi
         if [ -n "$TARGET" ] && [ -n "$TAG" ]; then
-          ARCHIVE="pqc-canary-${TAG}-${TARGET}.tar.gz"
+          ARCHIVE="pqc-canary-${TAG}-${TARGET}.${EXT}"
           URL="https://github.com/${REPO}/releases/download/${TAG}/${ARCHIVE}"
           DEST="${RUNNER_TEMP}/pqc-canary-bin"
           mkdir -p "$DEST"
           if curl -fsSL "$URL" -o "${DEST}/${ARCHIVE}" && curl -fsSL "${URL}.sha256" -o "${DEST}/${ARCHIVE}.sha256"; then
-            (cd "$DEST" && sha256sum -c "${ARCHIVE}.sha256" || shasum -a 256 -c "${ARCHIVE}.sha256")
-            tar -xzf "${DEST}/${ARCHIVE}" -C "$DEST"
-            chmod +x "${DEST}/pqc-canary"
-            echo "path=${DEST}/pqc-canary" >> "$GITHUB_OUTPUT"
+            if command -v sha256sum >/dev/null 2>&1; then
+              (cd "$DEST" && sha256sum -c "${ARCHIVE}.sha256")
+            else
+              (cd "$DEST" && shasum -a 256 -c "${ARCHIVE}.sha256")
+            fi
+            if [ "$EXT" = "zip" ]; then
+              unzip -o "${DEST}/${ARCHIVE}" -d "$DEST"
+            else
+              tar -xzf "${DEST}/${ARCHIVE}" -C "$DEST"
+              chmod +x "${DEST}/${BIN_NAME}"
+            fi
+            echo "path=${DEST}/${BIN_NAME}" >> "$GITHUB_OUTPUT"
             exit 0
           fi
         fi
         echo "path=" >> "$GITHUB_OUTPUT"
 
     - name: Install Rust toolchain (fallback)
-      if: steps.bin.outputs.path == ''
+      if: steps.bin.outputs.path == '' && inputs.allow-source-build == 'true'
       uses: dtolnay/rust-toolchain@stable
 
     - name: Build pqc-canary from source (fallback)
-      if: steps.bin.outputs.path == ''
+      if: steps.bin.outputs.path == '' && inputs.allow-source-build == 'true'
       shell: bash
-      run: cargo build --release --manifest-path "${{ github.action_path }}/Cargo.toml"
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: cargo build --release --locked --manifest-path "${ACTION_PATH}/Cargo.toml"
 
     - name: Run pqc-canary
       shell: bash
+      env:
+        RESOLVED_BIN: ${{ steps.bin.outputs.path }}
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_TARGETS: ${{ inputs.targets }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_SPLIT_AT: ${{ inputs.split-at }}
+        INPUT_TIMEOUT_MS: ${{ inputs.timeout-ms }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
       run: |
         set -euo pipefail
-        BIN="${{ steps.bin.outputs.path }}"
+        BIN="$RESOLVED_BIN"
         if [ -z "$BIN" ]; then
-          BIN="${{ github.action_path }}/target/release/pqc-canary"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            BIN="${ACTION_PATH}/target/release/pqc-canary.exe"
+          else
+            BIN="${ACTION_PATH}/target/release/pqc-canary"
+          fi
+        fi
+        if [ ! -x "$BIN" ] && [ ! -f "$BIN" ]; then
+          echo "error: pqc-canary binary not found at $BIN" >&2
+          exit 1
         fi
         TMP_TARGETS="$(mktemp)"
-        printf '%s\n' "${{ inputs.targets }}" | sed '/^[[:space:]]*$/d' > "$TMP_TARGETS"
-        ARGS=(batch --file "$TMP_TARGETS" --format "${{ inputs.format }}" --fail-on "${{ inputs.fail-on }}" --split-at "${{ inputs.split-at }}" --timeout-ms "${{ inputs.timeout-ms }}")
-        if [ -n "${{ inputs.baseline }}" ]; then
-          ARGS+=(--baseline "${{ inputs.baseline }}")
+        trap 'rm -f "$TMP_TARGETS"' EXIT
+        printf '%s\n' "$INPUT_TARGETS" | sed '/^[[:space:]]*$/d' > "$TMP_TARGETS"
+        ARGS=(batch --file "$TMP_TARGETS" --format "$INPUT_FORMAT" --fail-on "$INPUT_FAIL_ON" --split-at "$INPUT_SPLIT_AT" --timeout-ms "$INPUT_TIMEOUT_MS")
+        if [ -n "$INPUT_BASELINE" ]; then
+          ARGS+=(--baseline "$INPUT_BASELINE")
         fi
         "$BIN" "${ARGS[@]}"

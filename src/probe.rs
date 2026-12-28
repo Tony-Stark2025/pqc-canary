@@ -44,17 +44,34 @@ impl Default for ProbeConfig {
     }
 }
 
+pub fn format_socket_addr(host: &str, port: u16) -> String {
+    if host.contains(':') {
+        format!("[{host}]:{port}")
+    } else {
+        format!("{host}:{port}")
+    }
+}
+
 pub fn parse_target(raw: &str, default_port: u16) -> (String, u16) {
-    let trimmed = raw
-        .trim()
-        .trim_start_matches("https://")
-        .trim_start_matches("http://")
-        .split('/')
+    let trimmed = raw.trim();
+    let without_scheme = if trimmed.len() >= 8 && trimmed[..8].eq_ignore_ascii_case("https://") {
+        &trimmed[8..]
+    } else if trimmed.len() >= 7 && trimmed[..7].eq_ignore_ascii_case("http://") {
+        &trimmed[7..]
+    } else {
+        trimmed
+    };
+    let authority = without_scheme
+        .split(['/', '?', '#'])
         .next()
         .unwrap_or("")
         .trim();
+    let host_port = authority
+        .rsplit_once('@')
+        .map(|(_, hp)| hp)
+        .unwrap_or(authority);
 
-    if let Some(rest) = trimmed.strip_prefix('[') {
+    if let Some(rest) = host_port.strip_prefix('[') {
         if let Some((host, after)) = rest.split_once(']') {
             let port = after
                 .strip_prefix(':')
@@ -64,12 +81,17 @@ pub fn parse_target(raw: &str, default_port: u16) -> (String, u16) {
         }
     }
 
-    if let Some((host, port_str)) = trimmed.rsplit_once(':') {
+    if host_port.matches(':').count() > 1 {
+        // Bare IPv6 literal without brackets
+        return (host_port.to_string(), default_port);
+    }
+
+    if let Some((host, port_str)) = host_port.rsplit_once(':') {
         if let Ok(port) = port_str.parse::<u16>() {
             return (host.to_string(), port);
         }
     }
-    (trimmed.to_string(), default_port)
+    (host_port.to_string(), default_port)
 }
 
 async fn read_tls_record_raw(stream: &mut TcpStream) -> Result<([u8; 5], Vec<u8>)> {
@@ -109,7 +131,7 @@ async fn run_single_hello(
 
     let dur = Duration::from_millis(timeout_ms);
     let started = Instant::now();
-    let addr = format!("{host}:{port}");
+    let addr = format_socket_addr(host, port);
 
     let fut = async {
         let mut stream = TcpStream::connect(&addr)
@@ -118,6 +140,12 @@ async fn run_single_hello(
         let _ = stream.set_nodelay(true);
 
         if let Some((split_at, delay_ms)) = split {
+            if split_at >= pkt.record.len() {
+                eprintln!(
+                    "warn: --split-at {split_at} exceeds ClientHello size {}B; clamping",
+                    pkt.record.len()
+                );
+            }
             let idx = split_at.clamp(1, pkt.record.len().saturating_sub(1));
             stream
                 .write_all(&pkt.record[..idx])
@@ -144,9 +172,12 @@ async fn run_single_hello(
         parse_server_record(ct, &payload)
     };
 
-    let elapsed_ms = started.elapsed().as_millis() as u64;
     match timeout(dur, fut).await {
-        Err(_) => ProbeOutcome::timeout(pkt.total_bytes, pkt.key_share_bytes, elapsed_ms),
+        Err(_) => ProbeOutcome::timeout(
+            pkt.total_bytes,
+            pkt.key_share_bytes,
+            started.elapsed().as_millis() as u64,
+        ),
         Ok(Err(e)) => ProbeOutcome {
             status: "error".to_string(),
             client_hello_bytes: pkt.total_bytes,
@@ -211,7 +242,7 @@ async fn fetch_tls13_cert_chain(
     timeout_ms: u64,
 ) -> Result<PlaintextCertChain> {
     let (pkt, secrets) = build_client_hello_with_secrets(host, ProbeProfile::HybridPqc)?;
-    let addr = format!("{host}:{port}");
+    let addr = format_socket_addr(host, port);
     let fut = async {
         let mut stream = TcpStream::connect(&addr).await?;
         let _ = stream.set_nodelay(true);
@@ -245,11 +276,12 @@ async fn fetch_tls13_cert_chain(
             .ok_or_else(|| anyhow::anyhow!("missing key_exchange in TLS 1.3 ServerHello"))?;
 
         let shared_secret = compute_shared_secret(secrets, group, &server_kx)?;
+        // Hash strictly the ServerHello handshake message (exclude any coalesced trailing bytes).
         let cipher = derive_server_handshake_cipher(
             sh.cipher_suite,
             &shared_secret,
             &pkt.record[5..],
-            &sh_payload,
+            &sh_payload[..sh.handshake_len],
         )?;
 
         let mut hs_buf = Vec::with_capacity(8192);
@@ -294,7 +326,7 @@ async fn fetch_tls12_cert_chain(
     timeout_ms: u64,
 ) -> Result<PlaintextCertChain> {
     let pkt = build_client_hello(host, ProbeProfile::Tls12CertExtract)?;
-    let addr = format!("{host}:{port}");
+    let addr = format_socket_addr(host, port);
     let fut = async {
         let mut stream = TcpStream::connect(&addr).await?;
         let _ = stream.set_nodelay(true);
@@ -340,12 +372,6 @@ fn classify_verdict(
         && frag.status != "hrr"
         && (hybrid.status == "ok" || classical.status == "ok")
     {
-        return TargetVerdict::FragFailure;
-    }
-    if hybrid.status == "error" && classical.status == "ok" {
-        return TargetVerdict::FragFailure;
-    }
-    if hybrid.status == "alert" && classical.status == "ok" {
         return TargetVerdict::FragFailure;
     }
     if hybrid.is_pqc_hybrid {
@@ -398,8 +424,9 @@ pub async fn scan_target(raw: &str, cfg: &ProbeConfig) -> ScanResult {
     let mut verdict = classify_verdict(&hybrid, &frag, &classical);
 
     // Confirmation retry on candidate FRAG_FAILURE to eliminate transient packet-loss
-    // false positives (caught in our 5,000-domain Tranco audit: 14/15 were single-shot jitter).
+    // false positives (caught in our 5,000-domain Tranco audit: 15/15 were jitter/flakiness).
     if verdict == TargetVerdict::FragFailure {
+        tokio::time::sleep(Duration::from_millis(250)).await;
         let (h2, f2, c2) = tokio::join!(
             run_single_hello(&host, port, ProbeProfile::HybridPqc, None, cfg.timeout_ms),
             run_single_hello(

@@ -66,6 +66,8 @@ pub struct ServerHelloInfo {
     pub is_hello_retry_request: bool,
     pub cookie: Option<Vec<u8>>,
     pub record_bytes: usize,
+    /// Exact byte length of the ServerHello handshake message (`4 + hs_len`) for transcript hashing.
+    pub handshake_len: usize,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -181,21 +183,30 @@ fn push_u24(out: &mut Vec<u8>, v: usize) {
     out.extend_from_slice(&b[1..4]);
 }
 
-fn push_ext(out: &mut Vec<u8>, ext_type: u16, payload: &[u8]) {
+fn push_ext(out: &mut Vec<u8>, ext_type: u16, payload: &[u8]) -> Result<()> {
+    let len = u16::try_from(payload.len())
+        .map_err(|_| anyhow!("TLS extension 0x{ext_type:04X} exceeds 65535B"))?;
     push_u16(out, ext_type);
-    push_u16(out, payload.len() as u16);
+    push_u16(out, len);
     out.extend_from_slice(payload);
+    Ok(())
 }
 
-fn build_sni_extension(sni: &str) -> Vec<u8> {
+fn build_sni_extension(sni: &str) -> Result<Vec<u8>> {
     let name = sni.as_bytes();
+    if name.len() > 255 {
+        bail!(
+            "SNI hostname exceeds RFC 6066 255-byte limit: {}",
+            name.len()
+        );
+    }
     let entry_len = 1 + 2 + name.len();
     let mut payload = Vec::with_capacity(2 + entry_len);
     push_u16(&mut payload, entry_len as u16);
     payload.push(0x00); // host_name
     push_u16(&mut payload, name.len() as u16);
     payload.extend_from_slice(name);
-    payload
+    Ok(payload)
 }
 
 fn build_supported_groups_extension(groups: &[u16]) -> Vec<u8> {
@@ -272,12 +283,12 @@ pub fn build_client_hello_with_secrets(
     // Extensions
     let mut exts = Vec::with_capacity(1400);
     if !sni.is_empty() && sni.parse::<std::net::IpAddr>().is_err() {
-        push_ext(&mut exts, 0x0000, &build_sni_extension(sni));
+        push_ext(&mut exts, 0x0000, &build_sni_extension(sni)?)?;
     }
 
     // ec_point_formats (uncompressed) for TLS 1.2 friendliness
-    push_ext(&mut exts, 0x000B, &[1, 0]);
-    push_ext(&mut exts, 0x000D, &build_sig_algs_extension());
+    push_ext(&mut exts, 0x000B, &[1, 0])?;
+    push_ext(&mut exts, 0x000D, &build_sig_algs_extension())?;
 
     let mut key_share_bytes = 0usize;
     match profile {
@@ -292,9 +303,9 @@ pub fn build_client_hello_with_secrets(
                 &mut exts,
                 0x000A,
                 &build_supported_groups_extension(&groups),
-            );
+            )?;
             // supported_versions: TLS 1.3, TLS 1.2
-            push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03]);
+            push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03])?;
 
             let (dk, mut ek_plus_x25519) = generate_real_mlkem768_keypair();
             let (hyb_x_sk, hyb_x_pk) = generate_real_x25519_keypair();
@@ -319,7 +330,7 @@ pub fn build_client_hello_with_secrets(
             shares.extend_from_slice(&x25519_fallback);
 
             key_share_bytes = ek_plus_x25519.len();
-            push_ext(&mut exts, 0x0033, &shares);
+            push_ext(&mut exts, 0x0033, &shares)?;
         }
         ProbeProfile::HybridOnly => {
             let groups = [
@@ -332,8 +343,8 @@ pub fn build_client_hello_with_secrets(
                 &mut exts,
                 0x000A,
                 &build_supported_groups_extension(&groups),
-            );
-            push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03]);
+            )?;
+            push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03])?;
 
             let (dk, mut ek_plus_x25519) = generate_real_mlkem768_keypair();
             let (hyb_x_sk, hyb_x_pk) = generate_real_x25519_keypair();
@@ -348,7 +359,7 @@ pub fn build_client_hello_with_secrets(
             shares.extend_from_slice(&ek_plus_x25519);
 
             key_share_bytes = ek_plus_x25519.len();
-            push_ext(&mut exts, 0x0033, &shares);
+            push_ext(&mut exts, 0x0033, &shares)?;
         }
         ProbeProfile::P256Only => {
             let groups = [GROUP_SECP256R1, GROUP_SECP384R1];
@@ -356,8 +367,8 @@ pub fn build_client_hello_with_secrets(
                 &mut exts,
                 0x000A,
                 &build_supported_groups_extension(&groups),
-            );
-            push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03]);
+            )?;
+            push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03])?;
 
             // Uncompressed P-256 generator point G (always a valid curve point for probing).
             const P256_G: [u8; 65] = [
@@ -374,7 +385,7 @@ pub fn build_client_hello_with_secrets(
             shares.extend_from_slice(&P256_G);
 
             key_share_bytes = P256_G.len();
-            push_ext(&mut exts, 0x0033, &shares);
+            push_ext(&mut exts, 0x0033, &shares)?;
         }
         ProbeProfile::ClassicalOnly => {
             let groups = [GROUP_X25519, GROUP_SECP256R1, GROUP_SECP384R1];
@@ -382,8 +393,8 @@ pub fn build_client_hello_with_secrets(
                 &mut exts,
                 0x000A,
                 &build_supported_groups_extension(&groups),
-            );
-            push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03]);
+            )?;
+            push_ext(&mut exts, 0x002B, &[4, 0x03, 0x04, 0x03, 0x03])?;
 
             let (cls_x_sk, x25519_key) = generate_real_x25519_keypair();
             secrets.classical_x25519 = Some(cls_x_sk);
@@ -394,7 +405,7 @@ pub fn build_client_hello_with_secrets(
             shares.extend_from_slice(&x25519_key);
 
             key_share_bytes = x25519_key.len();
-            push_ext(&mut exts, 0x0033, &shares);
+            push_ext(&mut exts, 0x0033, &shares)?;
         }
         ProbeProfile::Tls12CertExtract => {
             let groups = [GROUP_X25519, GROUP_SECP256R1, GROUP_SECP384R1];
@@ -402,12 +413,14 @@ pub fn build_client_hello_with_secrets(
                 &mut exts,
                 0x000A,
                 &build_supported_groups_extension(&groups),
-            );
-            push_ext(&mut exts, 0x002B, &[2, 0x03, 0x03]);
+            )?;
+            push_ext(&mut exts, 0x002B, &[2, 0x03, 0x03])?;
         }
     }
 
-    push_u16(&mut body, exts.len() as u16);
+    let exts_len =
+        u16::try_from(exts.len()).map_err(|_| anyhow!("ClientHello extensions exceed 65535B"))?;
+    push_u16(&mut body, exts_len);
     body.extend_from_slice(&exts);
 
     // Wrap in Handshake header (type = 0x01 ClientHello)
@@ -496,6 +509,9 @@ pub fn parse_server_record(content_type: u8, payload: &[u8]) -> Result<ServerRes
     let sid_len = *body
         .get(off)
         .ok_or_else(|| anyhow!("missing session_id len"))? as usize;
+    if sid_len > 32 {
+        bail!("invalid ServerHello session_id length: {sid_len}");
+    }
     off += 1 + sid_len;
     if off > body.len() {
         bail!("truncated session_id");
@@ -504,54 +520,86 @@ pub fn parse_server_record(content_type: u8, payload: &[u8]) -> Result<ServerRes
     let cipher_suite = read_u16(body, off)?;
     off += 2;
 
-    // compression_method (1 byte)
+    // compression_method (1 byte, MUST be 0x00 per RFC 8446 §4.1.3)
+    let comp = *body
+        .get(off)
+        .ok_or_else(|| anyhow!("missing ServerHello compression_method"))?;
+    if comp != 0x00 {
+        bail!("unexpected ServerHello compression_method: 0x{comp:02X}");
+    }
     off += 1;
 
     let mut negotiated_version = legacy_version;
     let mut selected_group: Option<u16> = None;
     let mut key_exchange: Option<Vec<u8>> = None;
     let mut cookie: Option<Vec<u8>> = None;
+    let mut seen_exts = std::collections::HashSet::new();
 
-    if off + 2 <= body.len() {
+    if off < body.len() {
         let exts_len = read_u16(body, off)? as usize;
         off += 2;
-        let exts_end = (off + exts_len).min(body.len());
-        while off + 4 <= exts_end {
+        let exts_end = off
+            .checked_add(exts_len)
+            .ok_or_else(|| anyhow!("ServerHello extensions length overflow"))?;
+        if exts_end != body.len() {
+            bail!(
+                "invalid ServerHello extensions length ({exts_end} != {})",
+                body.len()
+            );
+        }
+        while off < exts_end {
             let ext_type = read_u16(body, off)?;
             let ext_len = read_u16(body, off + 2)? as usize;
             off += 4;
-            if off + ext_len > exts_end {
-                break;
+            let next_off = off
+                .checked_add(ext_len)
+                .ok_or_else(|| anyhow!("ServerHello extension overflow"))?;
+            if next_off > exts_end {
+                bail!("truncated ServerHello extension 0x{ext_type:04X}");
             }
-            let ext_data = &body[off..off + ext_len];
+            if !seen_exts.insert(ext_type) {
+                bail!("duplicate ServerHello extension 0x{ext_type:04X}");
+            }
+            let ext_data = &body[off..next_off];
             match ext_type {
-                0x002B if ext_data.len() == 2 => {
+                0x002B => {
+                    if ext_data.len() != 2 {
+                        bail!("invalid supported_versions length in ServerHello");
+                    }
                     negotiated_version = read_u16(ext_data, 0)?;
                 }
                 0x002C => {
-                    if ext_data.len() >= 2 {
-                        let clen = read_u16(ext_data, 0)? as usize;
-                        if 2 + clen <= ext_data.len() {
-                            cookie = Some(ext_data[2..2 + clen].to_vec());
-                        }
+                    if ext_data.len() < 2 {
+                        bail!("truncated cookie extension");
                     }
+                    let clen = read_u16(ext_data, 0)? as usize;
+                    if 2 + clen != ext_data.len() {
+                        bail!("invalid cookie extension length");
+                    }
+                    cookie = Some(ext_data[2..2 + clen].to_vec());
                 }
                 0x0033 => {
-                    // ServerHello key_share: group (2) + key_exchange_len (2) + key_exchange
-                    // HelloRetryRequest key_share: selected_group (2) only
-                    if ext_data.len() >= 2 {
-                        selected_group = Some(read_u16(ext_data, 0)?);
-                        if !is_hrr && ext_data.len() >= 4 {
-                            let kx_len = read_u16(ext_data, 2)? as usize;
-                            if 4 + kx_len <= ext_data.len() {
-                                key_exchange = Some(ext_data[4..4 + kx_len].to_vec());
-                            }
+                    if ext_data.len() < 2 {
+                        bail!("truncated key_share extension");
+                    }
+                    selected_group = Some(read_u16(ext_data, 0)?);
+                    if is_hrr {
+                        if ext_data.len() != 2 {
+                            bail!("unexpected trailing bytes in HRR key_share");
                         }
+                    } else if ext_data.len() >= 4 {
+                        let kx_len = read_u16(ext_data, 2)? as usize;
+                        if 4 + kx_len != ext_data.len() {
+                            bail!("invalid ServerHello key_share length");
+                        }
+                        key_exchange = Some(ext_data[4..4 + kx_len].to_vec());
+                    } else {
+                        bail!("truncated ServerHello key_share entry");
                     }
                 }
                 _ => {}
             }
-            off += ext_len;
+            off = next_off;
         }
     }
 
@@ -563,6 +611,7 @@ pub fn parse_server_record(content_type: u8, payload: &[u8]) -> Result<ServerRes
         is_hello_retry_request: is_hrr,
         cookie,
         record_bytes: payload.len() + 5,
+        handshake_len: hs_end,
     }))
 }
 
@@ -582,17 +631,20 @@ pub fn parse_tls12_certificate_message(
         if hs_type == 0x0B {
             let body = &handshake_stream[off + 4..msg_end];
             let list_len = read_u24(body, 0)?;
-            if 3 + list_len > body.len() {
+            if 3 + list_len != body.len() {
                 bail!("invalid TLS 1.2 Certificate list length");
             }
             let mut certs = Vec::new();
             let mut c_off = 3;
             let c_end = 3 + list_len;
-            while c_off + 3 <= c_end {
+            while c_off < c_end {
+                if c_off + 3 > c_end {
+                    bail!("truncated TLS 1.2 DER cert length");
+                }
                 let der_len = read_u24(body, c_off)?;
                 c_off += 3;
-                if c_off + der_len > c_end {
-                    bail!("truncated DER certificate entry");
+                if der_len == 0 || c_off + der_len > c_end {
+                    bail!("invalid or truncated DER certificate entry");
                 }
                 certs.push(body[c_off..c_off + der_len].to_vec());
                 c_off += der_len;
@@ -647,12 +699,12 @@ mod tests {
         body.push(0); // compression
 
         let mut exts = Vec::new();
-        push_ext(&mut exts, 0x002B, &TLS_VERSION_1_3.to_be_bytes());
+        push_ext(&mut exts, 0x002B, &TLS_VERSION_1_3.to_be_bytes()).unwrap();
         let mut ks = Vec::new();
         push_u16(&mut ks, GROUP_X25519_MLKEM768);
         push_u16(&mut ks, 4);
         ks.extend_from_slice(&[1, 2, 3, 4]);
-        push_ext(&mut exts, 0x0033, &ks);
+        push_ext(&mut exts, 0x0033, &ks).unwrap();
 
         push_u16(&mut body, exts.len() as u16);
         body.extend_from_slice(&exts);
@@ -681,8 +733,8 @@ mod tests {
         body.push(0);
 
         let mut exts = Vec::new();
-        push_ext(&mut exts, 0x002B, &TLS_VERSION_1_3.to_be_bytes());
-        push_ext(&mut exts, 0x0033, &GROUP_X25519.to_be_bytes());
+        push_ext(&mut exts, 0x002B, &TLS_VERSION_1_3.to_be_bytes()).unwrap();
+        push_ext(&mut exts, 0x0033, &GROUP_X25519.to_be_bytes()).unwrap();
         push_u16(&mut body, exts.len() as u16);
         body.extend_from_slice(&exts);
 

@@ -151,15 +151,50 @@ pub fn diff_baselines(baseline: &[ScanResult], current: &[ScanResult]) -> Vec<Re
                     after: format!("{:.1}d", pc.lifetime_days.unwrap_or(0.0)),
                 });
             }
+            if pb.sc081_47d == Sc081Status::Pass && pc.sc081_47d == Sc081Status::Fail {
+                regressions.push(Regression {
+                    target: cur.target.clone(),
+                    kind: "sc081_47d_regression".to_string(),
+                    before: format!("{:.1}d", pb.lifetime_days.unwrap_or(0.0)),
+                    after: format!("{:.1}d", pc.lifetime_days.unwrap_or(0.0)),
+                });
+            }
+            if pb.inspected && !pc.inspected {
+                regressions.push(Regression {
+                    target: cur.target.clone(),
+                    kind: "cert_audit_lost".to_string(),
+                    before: "inspected".to_string(),
+                    after: pc
+                        .reason
+                        .clone()
+                        .unwrap_or_else(|| "unavailable".to_string()),
+                });
+            }
+        }
+        if prev.verdict == TargetVerdict::PqcActive
+            && matches!(
+                cur.verdict,
+                TargetVerdict::Timeout | TargetVerdict::Unreachable | TargetVerdict::Error
+            )
+        {
+            regressions.push(Regression {
+                target: cur.target.clone(),
+                kind: "availability_regression".to_string(),
+                before: prev.verdict.as_str().to_string(),
+                after: cur.verdict.as_str().to_string(),
+            });
         }
     }
     regressions
 }
 
-/// Returns true when a cert is genuinely near expiration rather than simply
-/// inside a normal short-lived (e.g. 30d Certainly or 91d DigiCert) rotation window.
+/// Returns true when a cert is expired or genuinely near expiration rather than
+/// simply inside a normal short-lived ACME (e.g. 30d or 7d) rotation window.
 pub fn is_expiring_soon(days_remaining: f64, lifetime_days: f64) -> bool {
-    if days_remaining < 7.0 {
+    if days_remaining <= 0.0 {
+        return true;
+    }
+    if lifetime_days >= 30.0 && days_remaining < 7.0 {
         return true;
     }
     if lifetime_days > 0.0 && (days_remaining / lifetime_days) < 0.15 {
@@ -169,11 +204,13 @@ pub fn is_expiring_soon(days_remaining: f64, lifetime_days: f64) -> bool {
 }
 
 pub fn should_fail(results: &[ScanResult], regressions: &[Regression], policy: &str) -> bool {
+    if policy == "none" {
+        return false;
+    }
     if !regressions.is_empty() {
         return true;
     }
     match policy {
-        "none" => false,
         "frag" => results
             .iter()
             .any(|r| r.verdict == TargetVerdict::FragFailure),
@@ -200,16 +237,33 @@ pub fn should_fail(results: &[ScanResult], regressions: &[Regression], policy: &
         "expiring" => results.iter().any(|r| {
             r.cert_audit
                 .as_ref()
+                .filter(|c| !c.is_self_signed)
                 .and_then(|c| Some((c.days_remaining?, c.lifetime_days?)))
                 .map(|(rem, life)| is_expiring_soon(rem, life))
                 .unwrap_or(false)
         }),
         "any" => results.iter().any(|r| {
-            r.verdict != TargetVerdict::PqcActive
-                || r.cert_audit
-                    .as_ref()
-                    .map(|c| !c.is_self_signed && c.sc081_100d == Sc081Status::Fail)
-                    .unwrap_or(false)
+            matches!(
+                r.verdict,
+                TargetVerdict::FragFailure
+                    | TargetVerdict::SilentDowngrade
+                    | TargetVerdict::Tls12Only
+                    | TargetVerdict::Timeout
+                    | TargetVerdict::Unreachable
+                    | TargetVerdict::Error
+            ) || r
+                .cert_audit
+                .as_ref()
+                .filter(|c| !c.is_self_signed)
+                .map(|c| {
+                    c.sc081_100d == Sc081Status::Fail
+                        || c.sc081_47d == Sc081Status::Fail
+                        || c.days_remaining
+                            .zip(c.lifetime_days)
+                            .map(|(rem, life)| is_expiring_soon(rem, life))
+                            .unwrap_or(false)
+                })
+                .unwrap_or(false)
         }),
         _ => false,
     }
@@ -298,6 +352,14 @@ pub fn render_markdown(results: &[ScanResult], regressions: &[Regression]) -> St
         .iter()
         .filter(|r| r.verdict == TargetVerdict::Timeout)
         .collect();
+    let hrr_count = results
+        .iter()
+        .filter(|r| r.verdict == TargetVerdict::HrrRetry)
+        .count();
+    let unreachable_count = results
+        .iter()
+        .filter(|r| r.verdict == TargetVerdict::Unreachable)
+        .count();
     let errors: Vec<&ScanResult> = results
         .iter()
         .filter(|r| r.verdict == TargetVerdict::Error)
@@ -429,9 +491,11 @@ pub fn render_markdown(results: &[ScanResult], regressions: &[Regression]) -> St
     ));
     out.push_str(&format!("- **Fragmentation failures:** {}\n", frag.len()));
     out.push_str(&format!(
-        "- **TLS 1.2 only / timeouts / errors:** {} / {} / {}\n",
+        "- **TLS 1.2 only / HRR / timeouts / unreachable / errors:** {} / {} / {} / {} / {}\n",
         tls12.len(),
+        hrr_count,
         timeouts.len(),
+        unreachable_count,
         errors.len()
     ));
     out.push_str(&format!(
@@ -456,7 +520,7 @@ pub fn render_markdown(results: &[ScanResult], regressions: &[Regression]) -> St
     }
 
     if !expiring.is_empty() {
-        out.push_str("### Expiring Soon (< 7d or < 15% remaining)\n\n");
+        out.push_str("### Expiring Soon (expired, < 7d for >=30d certs, or < 15% remaining)\n\n");
         out.push_str("| Target | Days Left | Lifetime | Issuer |\n");
         out.push_str("| :--- | ---: | ---: | :--- |\n");
         for r in expiring {
@@ -540,19 +604,37 @@ pub fn render_markdown(results: &[ScanResult], regressions: &[Regression]) -> St
 
 pub fn render_sarif(results: &[ScanResult]) -> Value {
     let mut sarif_results = Vec::new();
+    let mut push_result = |rule_id: &str, level: &str, target: &str, msg: String| {
+        sarif_results.push(json!({
+            "ruleId": rule_id,
+            "level": level,
+            "message": { "text": msg },
+            "partialFingerprints": {
+                "primaryLocationLineHash": format!("{rule_id}:{target}")
+            },
+            "locations": [{
+                "physicalLocation": {
+                    "artifactLocation": { "uri": format!("targets/{target}") }
+                }
+            }]
+        }));
+    };
+
     for r in results {
-        let (rule_id, level, msg) = match r.verdict {
-            TargetVerdict::FragFailure => (
+        match r.verdict {
+            TargetVerdict::FragFailure => push_result(
                 "pqc-canary/fragmented-clienthello-failure",
                 "error",
+                &r.target,
                 format!(
-                    "{} failed or reset on a hybrid X25519MLKEM768 / fragmented ClientHello ({}B)",
+                    "{} failed or reset on a TCP-split hybrid ClientHello ({}B)",
                     r.target, r.hybrid_probe.client_hello_bytes
                 ),
             ),
-            TargetVerdict::SilentDowngrade => (
+            TargetVerdict::SilentDowngrade => push_result(
                 "pqc-canary/silent-pqc-downgrade",
                 "warning",
+                &r.target,
                 format!(
                     "{} silently downgraded from X25519MLKEM768 to {}",
                     r.target,
@@ -562,23 +644,60 @@ pub fn render_sarif(results: &[ScanResult]) -> Value {
                         .unwrap_or("classical")
                 ),
             ),
-            TargetVerdict::Tls12Only => (
+            TargetVerdict::Tls12Only => push_result(
                 "pqc-canary/tls12-only",
                 "warning",
+                &r.target,
                 format!("{} negotiated TLS 1.2 without TLS 1.3 hybrid PQC", r.target),
             ),
-            _ => continue,
-        };
-        sarif_results.push(json!({
-            "ruleId": rule_id,
-            "level": level,
-            "message": { "text": msg },
-            "locations": [{
-                "physicalLocation": {
-                    "artifactLocation": { "uri": format!("tls://{}", r.target) }
+            TargetVerdict::Timeout => push_result(
+                "pqc-canary/probe-timeout",
+                "note",
+                &r.target,
+                format!("{} timed out during TLS probing", r.target),
+            ),
+            TargetVerdict::Error => push_result(
+                "pqc-canary/tls-error",
+                "error",
+                &r.target,
+                format!(
+                    "{} failed at the TLS layer: {}",
+                    r.target,
+                    r.hybrid_probe.error.as_deref().unwrap_or("unknown")
+                ),
+            ),
+            _ => {}
+        }
+
+        if let Some(c) = &r.cert_audit {
+            if c.inspected && !c.is_self_signed {
+                if c.sc081_100d == Sc081Status::Fail {
+                    push_result(
+                        "pqc-canary/sc081-100d",
+                        "warning",
+                        &r.target,
+                        format!(
+                            "{} cert lifetime {:.0}d exceeds SC-081v3 100-day cap (Mar 15, 2027)",
+                            r.target,
+                            c.lifetime_days.unwrap_or(0.0)
+                        ),
+                    );
                 }
-            }]
-        }));
+                if let (Some(rem), Some(life)) = (c.days_remaining, c.lifetime_days) {
+                    if is_expiring_soon(rem, life) {
+                        push_result(
+                            "pqc-canary/cert-expiring",
+                            if rem <= 0.0 { "error" } else { "warning" },
+                            &r.target,
+                            format!(
+                                "{} cert has {:.1}d remaining (lifetime {:.0}d)",
+                                r.target, rem, life
+                            ),
+                        );
+                    }
+                }
+            }
+        }
     }
 
     json!({
@@ -592,7 +711,7 @@ pub fn render_sarif(results: &[ScanResult]) -> Value {
                     "rules": [
                         {
                             "id": "pqc-canary/fragmented-clienthello-failure",
-                            "shortDescription": { "text": "Hybrid PQC or TCP-split ClientHello failure" }
+                            "shortDescription": { "text": "TCP-split hybrid PQC ClientHello failure" }
                         },
                         {
                             "id": "pqc-canary/silent-pqc-downgrade",
@@ -601,6 +720,22 @@ pub fn render_sarif(results: &[ScanResult]) -> Value {
                         {
                             "id": "pqc-canary/tls12-only",
                             "shortDescription": { "text": "Endpoint negotiated TLS 1.2 only" }
+                        },
+                        {
+                            "id": "pqc-canary/probe-timeout",
+                            "shortDescription": { "text": "TLS probe timed out" }
+                        },
+                        {
+                            "id": "pqc-canary/tls-error",
+                            "shortDescription": { "text": "TLS handshake error or alert" }
+                        },
+                        {
+                            "id": "pqc-canary/sc081-100d",
+                            "shortDescription": { "text": "Certificate exceeds SC-081v3 100-day cap" }
+                        },
+                        {
+                            "id": "pqc-canary/cert-expiring",
+                            "shortDescription": { "text": "Certificate is expired or expiring soon" }
                         }
                     ]
                 }
@@ -628,14 +763,13 @@ pub fn render_cbom(results: &[ScanResult]) -> Value {
                     "type": "tls",
                     "version": r.hybrid_probe.tls_version,
                     "cipherSuites": [{
-                        "name": r.hybrid_probe.cipher_suite,
-                        "algorithms": [negotiated]
+                        "name": r.hybrid_probe.cipher_suite
                     }]
-                },
-                "oid": if r.hybrid_probe.is_pqc_hybrid { "0x11EC" } else { "classical" }
+                }
             },
             "properties": [
                 { "name": "pqc-canary:verdict", "value": r.verdict.as_str() },
+                { "name": "pqc-canary:named_group", "value": negotiated },
                 { "name": "pqc-canary:client_hello_bytes", "value": r.hybrid_probe.client_hello_bytes.to_string() },
                 { "name": "pqc-canary:frag_status", "value": r.fragmented_probe.status }
             ]
@@ -710,7 +844,8 @@ mod tests {
         let regs = diff_baselines(&base, &cur);
         assert_eq!(regs.len(), 1);
         assert_eq!(regs[0].kind, "pqc_downgrade");
-        assert!(should_fail(&cur, &regs, "none"));
+        assert!(!should_fail(&cur, &regs, "none"));
+        assert!(should_fail(&cur, &regs, "downgrade"));
     }
 
     #[test]
@@ -723,7 +858,11 @@ mod tests {
         assert!(is_expiring_soon(50.0, 397.0));
         // 199-day cert with 60d left (30.2% left) must NOT alert.
         assert!(!is_expiring_soon(60.0, 199.0));
-        // Any cert with < 7d left alerts regardless of lifetime.
+        // 30-day cert with < 7d left alerts.
         assert!(is_expiring_soon(5.0, 30.0));
+        // Short-lived 6.5d ACME cert with 5d left (77% left) must NOT permanently page.
+        assert!(!is_expiring_soon(5.0, 6.5));
+        // Any expired cert (<= 0d) always alerts.
+        assert!(is_expiring_soon(-1.0, 6.5));
     }
 }
