@@ -156,6 +156,18 @@ pub fn diff_baselines(baseline: &[ScanResult], current: &[ScanResult]) -> Vec<Re
     regressions
 }
 
+/// Returns true when a cert is genuinely near expiration rather than simply
+/// inside a normal short-lived (e.g. 30d Certainly or 91d DigiCert) rotation window.
+pub fn is_expiring_soon(days_remaining: f64, lifetime_days: f64) -> bool {
+    if days_remaining < 7.0 {
+        return true;
+    }
+    if lifetime_days > 0.0 && (days_remaining / lifetime_days) < 0.15 {
+        return true;
+    }
+    false
+}
+
 pub fn should_fail(results: &[ScanResult], regressions: &[Regression], policy: &str) -> bool {
     if !regressions.is_empty() {
         return true;
@@ -176,27 +188,27 @@ pub fn should_fail(results: &[ScanResult], regressions: &[Regression], policy: &
         "cert-100d" => results.iter().any(|r| {
             r.cert_audit
                 .as_ref()
-                .map(|c| c.sc081_100d == Sc081Status::Fail)
+                .map(|c| !c.is_self_signed && c.sc081_100d == Sc081Status::Fail)
                 .unwrap_or(false)
         }),
         "cert-47d" => results.iter().any(|r| {
             r.cert_audit
                 .as_ref()
-                .map(|c| c.sc081_47d == Sc081Status::Fail)
+                .map(|c| !c.is_self_signed && c.sc081_47d == Sc081Status::Fail)
                 .unwrap_or(false)
         }),
         "expiring" => results.iter().any(|r| {
             r.cert_audit
                 .as_ref()
-                .and_then(|c| c.days_remaining)
-                .map(|d| d <= 21.0)
+                .and_then(|c| Some((c.days_remaining?, c.lifetime_days?)))
+                .map(|(rem, life)| is_expiring_soon(rem, life))
                 .unwrap_or(false)
         }),
         "any" => results.iter().any(|r| {
             r.verdict != TargetVerdict::PqcActive
                 || r.cert_audit
                     .as_ref()
-                    .map(|c| c.sc081_100d == Sc081Status::Fail)
+                    .map(|c| !c.is_self_signed && c.sc081_100d == Sc081Status::Fail)
                     .unwrap_or(false)
         }),
         _ => false,
@@ -295,7 +307,26 @@ pub fn render_markdown(results: &[ScanResult], regressions: &[Regression]) -> St
         .iter()
         .filter(|r| r.cert_audit.as_ref().map(|c| c.inspected).unwrap_or(false))
         .collect();
-    let mut fail_100d: Vec<&ScanResult> = inspected
+    let self_signed_count = inspected
+        .iter()
+        .filter(|r| {
+            r.cert_audit
+                .as_ref()
+                .map(|c| c.is_self_signed)
+                .unwrap_or(false)
+        })
+        .count();
+    let public_certs: Vec<&ScanResult> = inspected
+        .iter()
+        .copied()
+        .filter(|r| {
+            !r.cert_audit
+                .as_ref()
+                .map(|c| c.is_self_signed)
+                .unwrap_or(false)
+        })
+        .collect();
+    let mut fail_100d: Vec<&ScanResult> = public_certs
         .iter()
         .copied()
         .filter(|r| {
@@ -318,7 +349,7 @@ pub fn render_markdown(results: &[ScanResult], regressions: &[Regression]) -> St
             .unwrap_or(0.0);
         lb.partial_cmp(&la).unwrap_or(std::cmp::Ordering::Equal)
     });
-    let pass_100d = inspected
+    let pass_100d = public_certs
         .iter()
         .filter(|r| {
             r.cert_audit
@@ -327,7 +358,7 @@ pub fn render_markdown(results: &[ScanResult], regressions: &[Regression]) -> St
                 .unwrap_or(false)
         })
         .count();
-    let pass_47d = inspected
+    let pass_47d = public_certs
         .iter()
         .filter(|r| {
             r.cert_audit
@@ -336,7 +367,7 @@ pub fn render_markdown(results: &[ScanResult], regressions: &[Regression]) -> St
                 .unwrap_or(false)
         })
         .count();
-    let fail_47d = inspected
+    let fail_47d = public_certs
         .iter()
         .filter(|r| {
             r.cert_audit
@@ -346,14 +377,14 @@ pub fn render_markdown(results: &[ScanResult], regressions: &[Regression]) -> St
         })
         .count();
 
-    let mut expiring: Vec<&ScanResult> = inspected
+    let mut expiring: Vec<&ScanResult> = public_certs
         .iter()
         .copied()
         .filter(|r| {
             r.cert_audit
                 .as_ref()
-                .and_then(|c| c.days_remaining)
-                .map(|d| d <= 21.0)
+                .and_then(|c| Some((c.days_remaining?, c.lifetime_days?)))
+                .map(|(rem, life)| is_expiring_soon(rem, life))
                 .unwrap_or(false)
         })
         .collect();
@@ -409,7 +440,7 @@ pub fn render_markdown(results: &[ScanResult], regressions: &[Regression]) -> St
         total.saturating_sub(inspected.len())
     ));
     out.push_str(&format!(
-        "- **SC-081v3 47-day cap (Mar 15, 2029):** {pass_47d} pass, {fail_47d} fail, {} not inspected\n\n",
+        "- **SC-081v3 47-day cap (Mar 15, 2029):** {pass_47d} pass, {fail_47d} fail, {} not inspected ({self_signed_count} self-signed excluded from SC-081v3)\n\n",
         total.saturating_sub(inspected.len())
     ));
 
@@ -425,7 +456,7 @@ pub fn render_markdown(results: &[ScanResult], regressions: &[Regression]) -> St
     }
 
     if !expiring.is_empty() {
-        out.push_str("### Expiring Soon (<= 21 days)\n\n");
+        out.push_str("### Expiring Soon (< 7d or < 15% remaining)\n\n");
         out.push_str("| Target | Days Left | Lifetime | Issuer |\n");
         out.push_str("| :--- | ---: | ---: | :--- |\n");
         for r in expiring {
@@ -680,5 +711,19 @@ mod tests {
         assert_eq!(regs.len(), 1);
         assert_eq!(regs[0].kind, "pqc_downgrade");
         assert!(should_fail(&cur, &regs, "none"));
+    }
+
+    #[test]
+    fn expiring_soon_avoids_short_lived_cert_false_positives() {
+        // Healthy 30-day Fastly/Certainly cert with 11d remaining (36.7% left) must NOT alert.
+        assert!(!is_expiring_soon(11.0, 30.0));
+        // Healthy 91-day Meta DigiCert cert with 8.1d remaining (8.9% left) DOES alert on tight margin.
+        assert!(is_expiring_soon(8.1, 91.0));
+        // 397-day cert with 50d left (12.6% left) DOES alert.
+        assert!(is_expiring_soon(50.0, 397.0));
+        // 199-day cert with 60d left (30.2% left) must NOT alert.
+        assert!(!is_expiring_soon(60.0, 199.0));
+        // Any cert with < 7d left alerts regardless of lifetime.
+        assert!(is_expiring_soon(5.0, 30.0));
     }
 }
